@@ -1,7 +1,6 @@
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { categories } from "../data/catalog";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../lib/store";
 import { FloatingCheckoutBar } from "./FloatingCheckoutBar";
 import { Footer } from "./Footer";
