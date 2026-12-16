@@ -229,6 +229,7 @@ router.get("/orders", asyncHandler(async (_req, res) => {
          )
        ) from customer_order_items oi where oi.order_id = o.id) as items
      from customer_orders o
+     where o.archived_at is null
      order by o.created_at desc`
   );
   res.json({ data: result.rows });
@@ -561,6 +562,12 @@ router.patch("/orders/:id", asyncHandler(async (req, res) => {
   const result = await query(`update customer_orders set status=coalesce($2::customer_order_status,status), customer_name=coalesce($3,customer_name), customer_email=coalesce($4,customer_email), shipping_address=coalesce($5,shipping_address), shipping_carrier=coalesce($6,shipping_carrier), tracking_number=coalesce($7,tracking_number), admin_note=coalesce($8,admin_note), updated_at=now() where id=$1 returning *`, [req.params.id,input.status ?? null,input.customerName ?? null,input.customerEmail ?? null,input.shippingAddress ?? null,input.shippingCarrier ?? null,input.trackingNumber ?? null,input.adminNote ?? null]);
   if (!result.rows[0]) return res.status(404).json({message:"Order not found"});
   res.json({data:result.rows[0]});
+}));
+
+router.delete("/orders/:id", asyncHandler(async (req, res) => {
+  const result = await query("update customer_orders set archived_at = now(), updated_at = now() where id = $1 and archived_at is null returning id", [req.params.id]);
+  if (!result.rows[0]) return res.status(404).json({ message: "Order not found or already archived" });
+  res.json({ success: true, archived: true });
 }));
 
 // 7. POST /api/demo/orders/:id/confirm

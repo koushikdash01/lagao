@@ -912,6 +912,7 @@ export function OrdersPage() {
     const adminNote = window.prompt("Internal order note", o.admin_note || ""); if (adminNote === null) return;
     updateOrder(o.id, { customerName, customerEmail, shippingAddress, adminNote });
   };
+  const archiveOrder = async (o: any) => { if (!window.confirm("Archive order " + o.order_number + "? It will be removed from the active list but retained in records.")) return; try { await apiRequest(`/demo/orders/${o.id}`, { method: "DELETE" }); await loadOrders(); } catch (e: any) { alert(e?.message || "Failed to archive order"); } };
   const editShipping = (o: any) => {
     const shippingCarrier = window.prompt("Shipping carrier", o.shipping_carrier || ""); if (shippingCarrier === null) return;
     const trackingNumber = window.prompt("Tracking number", o.tracking_number || ""); if (trackingNumber === null) return;
@@ -930,7 +931,7 @@ export function OrdersPage() {
         </select>,
         <div className="text-xs"><p>{o.shipping_carrier || "Carrier not set"}</p><p>{o.tracking_number || "Tracking not set"}</p></div>,
         new Date(o.created_at).toLocaleDateString(),
-        <div className="flex flex-col gap-1"><Button variant="secondary" className="py-1 text-xs" onClick={() => editOrder(o)}>Edit details</Button><Button variant="secondary" className="py-1 text-xs" onClick={() => editShipping(o)}>Shipping / tracking</Button></div>
+        <div className="flex flex-col gap-1"><Button variant="secondary" className="py-1 text-xs" onClick={() => editOrder(o)}>Edit details</Button><Button variant="secondary" className="py-1 text-xs" onClick={() => editShipping(o)}>Shipping / tracking</Button><Button variant="danger" className="py-1 text-xs" onClick={() => archiveOrder(o)}>Archive order</Button></div>
       ])} />}
   </>;
 }
