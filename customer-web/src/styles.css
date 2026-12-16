@@ -126,12 +126,3 @@ body {
 }
 
 
-
-/* Lagao fixed dark-sage storefront palette */
-.bg-white { background-color: #2b3b30 !important; }
-.text-slate-900 { color: #e9e7d9 !important; }
-.text-slate-800 { color: #dfe5d9 !important; }
-.text-slate-700 { color: #cbd5c5 !important; }
-.text-slate-600 { color: #b5c1af !important; }
-.text-slate-500 { color: #9eac98 !important; }
-.border-black\/5 { border-color: rgba(226, 235, 220, 0.12) !important; }
