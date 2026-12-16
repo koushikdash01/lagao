@@ -44,7 +44,8 @@ router.get("/plants", asyncHandler(async (req, res) => {
   } as const;
   const sort = sortMap[String(req.query.sort ?? "newest") as keyof typeof sortMap] ?? sortMap.newest;
   const result = await query(
-    `select p.*, c.name as category_name, coalesce(avg(r.rating), 0) as rating
+    `select p.*, c.name as category_name, coalesce(avg(r.rating), 0) as rating,
+            (select image_url from plant_images where plant_id = p.id order by sort_order asc limit 1) as image_url
      from plants p
      left join categories c on c.id = p.category_id
      left join reviews r on r.plant_id = p.id and r.status = 'approved'
