@@ -1,154 +1,83 @@
-import { ArrowRight, CheckCircle2, Leaf, Sparkles, Sprout } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, Leaf, Sprout } from "lucide-react";
+import { Link } from "react-router-dom";
+import { PlantCard, SectionHeader } from "../components/ui";
+import { useStore } from "../lib/store";
+
+const categories = [
+  { name: "Plants", description: "Bring a little more green into your everyday spaces.", image: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=85&w=1000&auto=format&fit=crop", available: true },
+  { name: "Seeds", description: "Start something small. Grow something of your own.", image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=85&w=1000&auto=format&fit=crop", available: false },
+  { name: "Organic Compost", description: "Simple, soil-first essentials for healthier growing.", image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=85&w=1000&auto=format&fit=crop", available: false },
+];
 
 export function Home() {
-  const navigate = useNavigate();
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const duration = 2200; // 2.2 seconds splash duration
-    const intervalTime = 30;
-    const increment = (intervalTime / duration) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + increment;
-        if (next >= 100) {
-          clearInterval(timer);
-          setTimeout(() => {
-            navigate("/catalog", { replace: true });
-          }, 150);
-          return 100;
-        }
-        return next;
-      });
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, [navigate]);
-
-  const handleSkip = () => {
-    navigate("/catalog", { replace: true });
-  };
+  const { plants } = useStore();
+  const featuredPlants = plants.slice(0, 4);
 
   return (
-    <main className="relative min-h-[calc(100vh-80px)] w-full overflow-hidden bg-stone-950 text-white flex flex-col justify-between p-6 sm:p-10 select-none">
-      {/* Hero Background Image with subtle Ken-Burns Zoom */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1800&auto=format&fit=crop"
-          alt="Plant filled home"
-          className="h-full w-full object-cover filter brightness-[0.65] contrast-[1.05] animate-subtle-zoom transition-transform duration-1000"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/80 to-stone-950/50 backdrop-blur-[1px]" />
-      </div>
-
-      {/* Floating Animated Ambient Particles & Leaves */}
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-        <div className="absolute left-[12%] bottom-10 animate-float-sway text-emerald-400/40" style={{ animationDelay: "0s", animationDuration: "8s" }}>
-          <Leaf className="h-6 w-6 transform -rotate-45" />
-        </div>
-        <div className="absolute left-[28%] bottom-16 animate-float-sway text-green-300/30" style={{ animationDelay: "2.5s", animationDuration: "9.5s" }}>
-          <Leaf className="h-4 w-4 transform rotate-12" />
-        </div>
-        <div className="absolute right-[20%] bottom-8 animate-float-sway text-emerald-300/35" style={{ animationDelay: "1.2s", animationDuration: "7.5s" }}>
-          <Leaf className="h-5 w-5 transform rotate-90" />
-        </div>
-        <div className="absolute right-[35%] bottom-20 animate-float-sway text-emerald-500/25" style={{ animationDelay: "4s", animationDuration: "10s" }}>
-          <Sprout className="h-7 w-7" />
-        </div>
-        {/* Soft glowing ambient light blur circles */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl animate-pulse" style={{ animationDuration: "4s" }} />
-        <div className="absolute bottom-1/3 right-1/4 w-64 h-64 bg-green-400/10 rounded-full blur-2xl animate-pulse" style={{ animationDuration: "6s" }} />
-      </div>
-
-      {/* Top Bar: Brand Badge & Skip Button */}
-      <div className="relative z-20 flex items-center justify-between max-w-5xl mx-auto w-full animate-fade-in-up" style={{ animationDelay: "100ms" }}>
-        <div className="group flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 backdrop-blur-md border border-white/20 shadow-lg hover:border-emerald-400/40 transition-all duration-300">
-          <Sprout className="h-4 w-4 text-emerald-400 animate-bounce" style={{ animationDuration: "2s" }} />
-          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-200">
-            Lagao
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="group flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-extrabold text-white backdrop-blur-md border border-white/20 hover:bg-white/25 hover:border-emerald-400/40 hover:scale-105 active:scale-95 transition-all duration-300 shadow-md"
-        >
-          <span>Skip to Store</span>
-          <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-300 text-emerald-300" />
-        </button>
-      </div>
-
-      {/* Center Intro Card with Staggered Entrance Animations */}
-      <div className="relative z-20 max-w-xl mx-auto text-center my-auto px-4">
-        {/* Offer Tag */}
-        <div
-          className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-4.5 py-1.5 text-xs font-extrabold text-emerald-300 backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(16,185,129,0.2)] animate-fade-in-up hover:scale-105 transition-transform duration-300"
-          style={{ animationDelay: "200ms" }}
-        >
-          <Sparkles className="h-3.5 w-3.5 text-amber-300 animate-spin" style={{ animationDuration: "8s" }} />
-          <span>Monsoon Special: Up to 25% OFF Selected Greens</span>
-        </div>
-
-        {/* Intro Headline */}
-        <h1
-          className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight drop-shadow-lg animate-fade-in-up"
-          style={{ animationDelay: "350ms" }}
-        >
-          Bring nature home, <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-green-200 to-emerald-400 animate-gradient-text">
-            one calm corner at a time.
-          </span>
-        </h1>
-
-        {/* Subtitle / Intro Feature Pills */}
-        <div
-          className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-stone-300 font-medium animate-fade-in-up"
-          style={{ animationDelay: "500ms" }}
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-sm border border-white/10">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Air-Purifying
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-sm border border-white/10">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Low Maintenance
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-sm border border-white/10">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Safe Delivery
-          </span>
-        </div>
-
-        {/* Enhanced Dynamic Progress Bar */}
-        <div
-          className="mt-8 max-w-xs mx-auto animate-fade-in-up"
-          style={{ animationDelay: "650ms" }}
-        >
-          <div className="flex items-center justify-between text-xs font-bold text-stone-300 mb-2.5">
-            <span className="flex items-center gap-1.5">
-              <Sprout className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
-              {progress >= 100 ? "Ready! Entering store..." : "Curating catalog..."}
-            </span>
-            <span className="font-mono text-emerald-300 font-extrabold">{Math.round(progress)}%</span>
-          </div>
-
-          <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-stone-900/80 border border-white/15 p-0.5 backdrop-blur-md shadow-inner">
-            <div
-              className="relative h-full rounded-full bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-300 shadow-[0_0_12px_#34d399] transition-all duration-75 ease-out overflow-hidden"
-              style={{ width: `${progress}%` }}
-            >
-              {/* Shimmer effect inside progress bar */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-bar-shimmer" />
+    <main className="bg-[#f5f2e9] text-[#24352a] dark:bg-[#08120c] dark:text-white">
+      <section className="relative isolate min-h-[570px] overflow-hidden bg-[#263b2b] sm:min-h-[650px]">
+        <img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=90&w=2200&auto=format&fit=crop" alt="A lush green nursery garden" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#14251b]/85 via-[#14251b]/55 to-[#14251b]/10" />
+        <div className="mx-auto flex min-h-[570px] max-w-7xl items-center px-5 py-20 sm:min-h-[650px] sm:px-8 lg:px-12">
+          <div className="max-w-2xl text-white">
+            <p className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#e5d6b8]"><Sprout className="h-4 w-4" /> Rooted in nature</p>
+            <h1 className="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">A little more life, closer to home.</h1>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-white/80 sm:text-base">Plants, seeds and thoughtful growing essentials, brought to you from our corner of Bengal.</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link to="/catalog" className="inline-flex items-center gap-3 rounded-full bg-[#e8dfca] px-6 py-3.5 text-sm font-bold text-[#263b2b] transition hover:bg-white">Explore plants <ArrowRight className="h-4 w-4" /></Link>
+              <a href="#our-categories" className="rounded-full border border-white/50 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">Explore Lagao</a>
             </div>
           </div>
         </div>
-      </div>
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#f5f2e9] to-transparent dark:from-[#08120c]" />
+      </section>
 
-      {/* Empty Spacer Bottom */}
-      <div className="relative z-20" />
+      <section id="our-categories" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+        <div className="mb-8 max-w-xl">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#8b7955]">Find your starting point</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-[#263b2b] dark:text-white sm:text-4xl">Grow at your own pace.</h2>
+          <p className="mt-3 text-sm leading-6 text-[#687267] dark:text-stone-300">From ready-to-grow plants to the essentials for starting from seed.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {categories.map((category) => (
+            <article key={category.name} className="group overflow-hidden rounded-2xl bg-white shadow-sm dark:bg-white/5">
+              <div className="relative aspect-[5/4] overflow-hidden bg-[#e7e3d8]">
+                <img src={category.image} alt={category.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                {!category.available && <span className="absolute left-4 top-4 rounded-full bg-[#f5f2e9]/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#59654f]">Catalogue coming soon</span>}
+              </div>
+              <div className="p-5">
+                <h3 className="text-xl font-semibold text-[#263b2b] dark:text-white">{category.name}</h3>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-[#687267] dark:text-stone-300">{category.description}</p>
+                {category.available ? <Link to="/catalog" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#526b4d] hover:text-[#263b2b] dark:text-[#b7c9a9]">Browse plants <ArrowRight className="h-4 w-4" /></Link> : <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#8b8c7e]">Coming soon</span>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#ebe8dc] py-16 dark:bg-[#101c13] sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="mb-8 flex items-end justify-between gap-4">
+            <div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#8b7955]">A few favourites</p><SectionHeader title="Plants to bring home." subtitle="Explore the plants currently listed in our nursery catalogue." /></div>
+            <Link to="/catalog" className="mb-6 hidden shrink-0 items-center gap-2 text-sm font-bold text-[#526b4d] hover:text-[#263b2b] sm:inline-flex dark:text-[#b7c9a9]">View all <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          {featuredPlants.length > 0 ? <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{featuredPlants.map((plant) => <PlantCard key={plant.id} plant={plant} />)}</div> : <div className="rounded-2xl border border-dashed border-[#b9b7a8] p-10 text-center text-sm text-[#687267] dark:border-white/15 dark:text-stone-300">New plants are being added to the catalogue.</div>}
+          <Link to="/catalog" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#526b4d] sm:hidden dark:text-[#b7c9a9]">View all plants <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-12">
+        <div>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8b7955]">A nursery with roots</p>
+          <h2 className="max-w-lg text-3xl font-semibold leading-tight tracking-tight text-[#263b2b] dark:text-white sm:text-4xl">Grown with care. Shared with you.</h2>
+          <p className="mt-5 max-w-xl text-sm leading-7 text-[#687267] dark:text-stone-300">Lagao begins with a simple idea: make growing things feel a little more accessible. We are building a small, thoughtful nursery catalogue, one plant and one season at a time.</p>
+          <Link to="/about" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#526b4d] hover:text-[#263b2b] dark:text-[#b7c9a9]">More about Lagao <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl">
+          <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=85&w=1400&auto=format&fit=crop" alt="Hands caring for young plants in a nursery" loading="lazy" className="aspect-[5/4] w-full object-cover" />
+          <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-[#f5f2e9]/95 px-4 py-2 text-xs font-semibold text-[#263b2b]"><Leaf className="h-4 w-4" /> A little closer to nature</div>
+        </div>
+      </section>
     </main>
   );
 }
-
