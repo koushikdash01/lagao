@@ -91,11 +91,9 @@ function formatImageUrl(url: string): string {
           discountPrice: discountPrice === "" ? null : Number(discountPrice),
           stockQuantity,
           type,
-          sunlightRequirement: sunlight,
-          wateringFrequency: watering,
-          potSize: productKind === "plant" ? potSize : null,
           sunlightRequirement: productKind === "plant" ? sunlight : null,
           wateringFrequency: productKind === "plant" ? watering : null,
+          potSize: productKind === "plant" ? potSize : null,
           imageUrl: formatImageUrl(imageUrl) || null,
         }),
       });
