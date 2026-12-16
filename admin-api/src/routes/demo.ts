@@ -378,9 +378,9 @@ router.post("/orders", asyncHandler(async (req, res) => {
 
   // Begin transaction
   const client = await pool.connect();
-  await client.query("BEGIN");
 
   try {
+    await client.query("BEGIN");
     let subtotal = 0;
     const itemsToInsert: { plantId: string; name: string; quantity: number; price: number; categoryId: string }[] = [];
 
@@ -535,7 +535,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
     res.status(201).json({ data: fullOrderRes.rows[0] });
 
   } catch (error: any) {
-    await client.query("ROLLBACK");
+    await client.query("ROLLBACK").catch(() => undefined);
     res.status(400).json({ message: error.message || "Checkout failed" });
   } finally {
     client.release();
