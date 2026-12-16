@@ -87,7 +87,7 @@ export function Layout() {
             <img src="/logo.png" alt="Lagao.shop" className="h-12 w-auto object-contain sm:h-14" />
           </Link>
           <nav className="hidden shrink-0 items-center gap-6 text-sm font-bold text-[#344437] lg:flex">{nav}</nav>
-          <div className="group relative hidden lg:block">
+          <div className="group relative hidden shrink-0 lg:block">
             <button className="text-sm font-bold">Categories</button>
             <div className="invisible absolute left-0 top-8 w-64 rounded-lg bg-white p-2 opacity-0 shadow-soft transition group-hover:visible group-hover:opacity-100 dark:bg-[#102517]">
               {categories.map((category) => (
@@ -99,7 +99,7 @@ export function Layout() {
           </div>
 
           {/* Desktop Search Bar */}
-          <div ref={searchRef} className="relative ml-auto hidden min-w-72 items-center md:flex">
+          <div ref={searchRef} className="relative mx-4 hidden w-full max-w-md flex-1 items-center md:flex">
               <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-[#dfe3d8] px-4 py-2 text-[#29372d] shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500">
                 <Search className="h-4 w-4 text-slate-400" />
                 <input
@@ -171,6 +171,7 @@ export function Layout() {
                   </button>
                 </div>
               )}
+          </div>
           <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#dce2d5] p-2 text-[#344437] shadow-sm">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
