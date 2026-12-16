@@ -97,7 +97,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const loadPlants = async () => {
     try {
-      const res = await apiRequest<{ data: any[] }>("/demo/plants");
+      const res = await apiRequest<{ data: any[] }>("/storefront/plants?limit=100");
       if (res.data && res.data.length > 0) {
         const mapped: Plant[] = res.data.map(p => ({
           id: p.id,
