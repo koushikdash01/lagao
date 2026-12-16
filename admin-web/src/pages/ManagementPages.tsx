@@ -12,6 +12,9 @@ export function PlantsPage() {
 
   // Form states
   const [name, setName] = useState("");
+  const [productKind, setProductKind] = useState("plant");
+  const [sku, setSku] = useState("");
+  const [unitLabel, setUnitLabel] = useState("piece");
   const [scientificName, setScientificName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
@@ -26,6 +29,9 @@ export function PlantsPage() {
 
   const resetForm = () => {
     setName("");
+    setProductKind("plant");
+    setSku("");
+    setUnitLabel("piece");
     setScientificName("");
     setCategoryId(categories[0]?.id || "");
     setDescription("");
@@ -42,6 +48,9 @@ export function PlantsPage() {
   const handleOpenEdit = (plant: any) => {
     setEditingPlant(plant);
     setName(plant.name);
+    setProductKind(plant.product_kind || "plant");
+    setSku(plant.sku || "");
+    setUnitLabel(plant.unit_label || "piece");
     setScientificName(plant.scientific_name || "");
     setCategoryId(plant.category_id || "");
     setDescription(plant.description || "");
@@ -72,6 +81,9 @@ function formatImageUrl(url: string): string {
         method: "PUT",
         body: JSON.stringify({
           name,
+          productKind,
+          sku: sku || null,
+          unitLabel,
           scientificName: scientificName || null,
           categoryId,
           description,
@@ -81,15 +93,17 @@ function formatImageUrl(url: string): string {
           type,
           sunlightRequirement: sunlight,
           wateringFrequency: watering,
-          potSize,
+          potSize: productKind === "plant" ? potSize : null,
+          sunlightRequirement: productKind === "plant" ? sunlight : null,
+          wateringFrequency: productKind === "plant" ? watering : null,
           imageUrl: formatImageUrl(imageUrl) || null,
         }),
       });
       setEditingPlant(null);
       resetForm();
       loadData();
-    } catch (e) {
-      alert("Failed to update plant");
+    } catch (e: any) {
+      alert(e?.message || "Failed to update product");
     }
   };
 
@@ -143,8 +157,8 @@ function formatImageUrl(url: string): string {
       setDescription("");
       setImageUrl("");
       loadData();
-    } catch (e) {
-      alert("Failed to add plant");
+    } catch (e: any) {
+      alert(e?.message || "Failed to add product");
     }
   };
 
@@ -212,6 +226,7 @@ function formatImageUrl(url: string): string {
               {plant.image_url && <img src={plant.image_url} alt="" className="h-10 w-10 rounded object-cover" />}
               <div>
                 <strong>{plant.name}</strong>
+                <p className="text-xs text-slate-400">{plant.product_kind || "plant"} · {plant.unit_label || "piece"}</p>
                 {plant.scientific_name && <p className="text-xs italic text-slate-400">{plant.scientific_name}</p>}
               </div>
             </div>,
@@ -256,6 +271,17 @@ function formatImageUrl(url: string): string {
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Plant Name</label>
                 <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. Snake Plant" />
               </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Product Type</label>
+                <select value={productKind} onChange={(e) => setProductKind(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:border-white/15 dark:bg-[#06110a] dark:text-white">
+                  {["plant","seed","pot","soil","fertiliser","tool","accessory","other"].map((kind) => <option key={kind} value={kind}>{kind[0].toUpperCase()+kind.slice(1)}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">SKU (optional)</label><input value={sku} onChange={(e) => setSku(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-white/15 dark:bg-[#06110a] dark:text-white" /></div>
+                <div><label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Sell by</label><input required value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} placeholder="piece, packet, kg, bag" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-white/15 dark:bg-[#06110a] dark:text-white" /></div>
+              </div>
+              {productKind === "plant" && <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Scientific Name</label>
                 <input value={scientificName} onChange={(e) => setScientificName(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. Sansevieria trifasciata" />
@@ -309,6 +335,7 @@ function formatImageUrl(url: string): string {
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Pot Size</label>
                 <input value={potSize} onChange={(e) => setPotSize(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. 6 inch" />
               </div>
+              </>}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Image URL</label>
                 <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="https://... or Google Drive link" />
@@ -874,86 +901,37 @@ function DistanceBadge({ meters, lat, lng }: { meters?: number | null; lat?: num
 export function OrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const loadOrders = async () => {
-    setLoading(true);
-    try {
-      const res = await apiRequest<{ data: any[] }>("/demo/orders");
-      setOrders(res.data);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+  const loadOrders = async () => { setLoading(true); try { const res = await apiRequest<{ data: any[] }>("/demo/orders"); setOrders(res.data); } catch (e) { console.error(e); } finally { setLoading(false); } };
+  useEffect(() => { loadOrders(); }, []);
+  const updateOrder = async (id: string, patch: Record<string, unknown>) => { try { await apiRequest(`/demo/orders/${id}`, { method: "PATCH", body: JSON.stringify(patch) }); await loadOrders(); } catch (e: any) { alert(e?.message || "Failed to update order"); } };
+  const editOrder = (o: any) => {
+    const customerName = window.prompt("Customer name", o.customer_name || ""); if (customerName === null) return;
+    const customerEmail = window.prompt("Customer email", o.customer_email || ""); if (customerEmail === null) return;
+    const shippingAddress = window.prompt("Delivery address", o.shipping_address || ""); if (shippingAddress === null) return;
+    const adminNote = window.prompt("Internal order note", o.admin_note || ""); if (adminNote === null) return;
+    updateOrder(o.id, { customerName, customerEmail, shippingAddress, adminNote });
   };
-
-  useEffect(() => {
-    loadOrders();
-  }, []);
-
-  const handleConfirm = async (id: string) => {
-    try {
-      await apiRequest(`/demo/orders/${id}/confirm`, { method: "POST" });
-      loadOrders();
-    } catch (e) {
-      alert("Failed to accept order");
-    }
+  const editShipping = (o: any) => {
+    const shippingCarrier = window.prompt("Shipping carrier", o.shipping_carrier || ""); if (shippingCarrier === null) return;
+    const trackingNumber = window.prompt("Tracking number", o.tracking_number || ""); if (trackingNumber === null) return;
+    updateOrder(o.id, { shippingCarrier, trackingNumber });
   };
-
-  const handleCancel = async (id: string) => {
-    try {
-      await apiRequest(`/demo/orders/${id}/cancel`, { method: "POST" });
-      loadOrders();
-    } catch (e) {
-      alert("Failed to reject order");
-    }
-  };
-
-  return (
-    <>
-      <PageHeader title="Order Management" description="Review customer locations, calculated delivery distances from admin house, and accept or reject orders." />
-      {loading ? (
-        <div className="py-10 flex flex-col items-center justify-center gap-3">
-          <Leaf className="h-10 w-10 animate-bounce text-leaf-500" />
-          <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading orders...</span>
-        </div>
-      ) : (
-        <DataTable
-          columns={["Order No.", "Plants Ordered", "Delivery Location", "Distance from Admin", "Total", "Payment Method", "Status", "Date", "Accept / Reject Delivery"]}
-          rows={orders.map((o) => [
-            <strong>{o.order_number}</strong>,
-            <div className="space-y-1">
-              {o.items && o.items.map((item: any, idx: number) => (
-                <p key={idx} className="text-xs">{item.plant_name} (x{item.quantity})</p>
-              ))}
-            </div>,
-            <div className="max-w-[200px] text-xs space-y-0.5">
-              <p className="font-semibold text-slate-800 dark:text-slate-200">{o.shipping_address || "Salt Lake, Sector V, Kolkata"}</p>
-            </div>,
-            <DistanceBadge meters={o.distance_meters} lat={o.latitude} lng={o.longitude} />,
-            `Rs. ${o.total_amount}`,
-            o.payment_method.toUpperCase(),
-            <StatusPill value={o.status === "placed" ? "Pending" : o.status === "confirmed" ? "Active" : o.status === "cancelled" ? "Out of Stock" : o.status} />,
-            new Date(o.created_at).toLocaleDateString(),
-            <div className="flex gap-2">
-              {o.status === "placed" && (
-                <>
-                  <Button variant="primary" className="py-1 text-xs" onClick={() => handleConfirm(o.id)}>Accept Delivery</Button>
-                  <Button variant="danger" className="py-1 text-xs" onClick={() => handleCancel(o.id)}>Reject Delivery</Button>
-                </>
-              )}
-              {o.status === "confirmed" && (
-                <Button variant="danger" className="py-1 text-xs" onClick={() => handleCancel(o.id)}>Cancel Order</Button>
-              )}
-              {o.status === "cancelled" && (
-                <span className="text-xs text-slate-400 italic">No actions available</span>
-              )}
-            </div>
-          ])}
-        />
-      )}
-    </>
-  );
+  return <>
+    <PageHeader title="Order Management" description="Edit order details, manage fulfilment status and record shipping information." action={<Button variant="secondary" onClick={loadOrders}><RefreshCw className="mr-2 inline h-4 w-4" />Refresh</Button>} />
+    {loading ? <div className="py-10 text-center text-sm text-slate-500">Loading orders...</div> : orders.length === 0 ? <div className="rounded-lg bg-white p-8 text-center text-sm text-slate-500">No orders yet.</div> :
+      <DataTable columns={["Order", "Items", "Customer / Delivery", "Total", "Payment", "Fulfilment", "Shipping", "Date", "Actions"]} rows={orders.map((o) => [
+        <div><strong>{o.order_number}</strong><p className="text-xs text-slate-400">{o.payment_status}</p></div>,
+        <div className="space-y-1">{(o.items || []).map((item: any, idx: number) => <p key={idx} className="text-xs">{item.plant_name} × {item.quantity}</p>)}</div>,
+        <div className="max-w-[220px] text-xs"><strong>{o.customer_name || "Guest"}</strong><p>{o.customer_email}</p><p className="mt-1">{o.shipping_address || "Address not provided"}</p></div>,
+        `Rs. ${Number(o.total_amount).toFixed(2)}`, String(o.payment_method || "").toUpperCase(),
+        <select value={o.status} onChange={(e) => updateOrder(o.id, { status: e.target.value })} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs dark:bg-slate-900 dark:text-white">
+          {["placed","confirmed","packed","shipped","delivered","cancelled"].map((s) => <option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}
+        </select>,
+        <div className="text-xs"><p>{o.shipping_carrier || "Carrier not set"}</p><p>{o.tracking_number || "Tracking not set"}</p></div>,
+        new Date(o.created_at).toLocaleDateString(),
+        <div className="flex flex-col gap-1"><Button variant="secondary" className="py-1 text-xs" onClick={() => editOrder(o)}>Edit details</Button><Button variant="secondary" className="py-1 text-xs" onClick={() => editShipping(o)}>Shipping / tracking</Button></div>
+      ])} />}
+  </>;
 }
 
 export function CustomersPage() {

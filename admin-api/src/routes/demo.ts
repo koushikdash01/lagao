@@ -152,14 +152,17 @@ router.post("/plants", asyncHandler(async (req, res) => {
     name: z.string().min(2),
     scientificName: z.string().optional().nullable(),
     categoryId: z.string().uuid(),
-    description: z.string().min(5),
+    description: z.string().trim().min(1, "Add a short product description"),
+    productKind: z.enum(["plant","seed","pot","soil","fertiliser","tool","accessory","other"]).default("plant"),
+    sku: z.string().trim().optional().nullable(),
+    unitLabel: z.string().trim().min(1).default("piece"),
     price: z.number().nonnegative(),
     discountPrice: z.number().nonnegative().optional().nullable(),
     stockQuantity: z.number().int().nonnegative(),
-    type: z.enum(["indoor", "outdoor"]),
-    sunlightRequirement: z.string().min(2),
-    wateringFrequency: z.string().min(2),
-    potSize: z.string().min(1),
+    type: z.enum(["indoor", "outdoor"]).default("indoor"),
+    sunlightRequirement: z.string().optional().nullable(),
+    wateringFrequency: z.string().optional().nullable(),
+    potSize: z.string().optional().nullable(),
     imageUrl: z.string().url().optional().nullable(),
   }).parse(req.body);
 
@@ -168,8 +171,8 @@ router.post("/plants", asyncHandler(async (req, res) => {
   const result = await query<{ id: string }>(
     `insert into plants
      (name, scientific_name, category_id, description, price, discount_price, stock_quantity, type,
-      sunlight_requirement, watering_frequency, pot_size, is_featured, status)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true,$12)
+      sunlight_requirement, watering_frequency, pot_size, is_featured, status, product_kind, sku, unit_label)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true,$12,$13,$14,$15)
      returning id`,
     [
       input.name,
@@ -182,8 +185,11 @@ router.post("/plants", asyncHandler(async (req, res) => {
       input.type,
       input.sunlightRequirement,
       input.wateringFrequency,
-      input.potSize,
+      input.potSize || null,
       status,
+      input.productKind,
+      input.sku || null,
+      input.unitLabel,
     ]
   );
 
@@ -658,14 +664,17 @@ router.put("/plants/:id", asyncHandler(async (req, res) => {
     name: z.string().min(2),
     scientificName: z.string().optional().nullable(),
     categoryId: z.string().uuid(),
-    description: z.string().min(5),
+    description: z.string().trim().min(1, "Add a short product description"),
+    productKind: z.enum(["plant","seed","pot","soil","fertiliser","tool","accessory","other"]).default("plant"),
+    sku: z.string().trim().optional().nullable(),
+    unitLabel: z.string().trim().min(1).default("piece"),
     price: z.number().nonnegative(),
     discountPrice: z.number().nonnegative().optional().nullable(),
     stockQuantity: z.number().int().nonnegative(),
-    type: z.enum(["indoor", "outdoor"]),
-    sunlightRequirement: z.string().min(2),
-    wateringFrequency: z.string().min(2),
-    potSize: z.string().min(1),
+    type: z.enum(["indoor", "outdoor"]).default("indoor"),
+    sunlightRequirement: z.string().optional().nullable(),
+    wateringFrequency: z.string().optional().nullable(),
+    potSize: z.string().optional().nullable(),
     imageUrl: z.string().url().optional().nullable(),
   }).parse(req.body);
 
@@ -675,8 +684,9 @@ router.put("/plants/:id", asyncHandler(async (req, res) => {
     `update plants
      set name = $1, scientific_name = $2, category_id = $3, description = $4, price = $5,
          discount_price = $6, stock_quantity = $7, type = $8, sunlight_requirement = $9,
-         watering_frequency = $10, pot_size = $11, status = $12, updated_at = now()
-     where id = $13
+         watering_frequency = $10, pot_size = $11, status = $12, product_kind = $13, sku = $14,
+         unit_label = $15, updated_at = now()
+     where id = $16
      returning id`,
     [
       input.name,
@@ -689,8 +699,11 @@ router.put("/plants/:id", asyncHandler(async (req, res) => {
       input.type,
       input.sunlightRequirement,
       input.wateringFrequency,
-      input.potSize,
+      input.potSize || null,
       status,
+      input.productKind,
+      input.sku || null,
+      input.unitLabel,
       req.params.id,
     ]
   );

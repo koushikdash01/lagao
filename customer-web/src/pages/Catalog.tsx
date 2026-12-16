@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { categories, Plant } from "../data/catalog";
+import { Plant } from "../data/catalog";
 import {
   PlantCard,
   SectionHeader,
@@ -44,7 +44,7 @@ const initialFilters: FilterState = {
 };
 
 export function Catalog() {
-  const { plants, cartCount } = useStore();
+  const { plants, categories, cartCount } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const querySearch = searchParams.get("q") || searchParams.get("search") || "";
@@ -107,7 +107,7 @@ export function Catalog() {
       counts[cat] = plants.filter((p) => p.category.toLowerCase() === cat.toLowerCase()).length;
     });
     return counts;
-  }, [plants]);
+  }, [plants, categories]);
 
   // Filtered plant items
   const filtered = useMemo(() => {
