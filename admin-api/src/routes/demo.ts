@@ -2,11 +2,23 @@ import crypto from "crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
-import { query } from "../config/db.js";
+import { requireAdmin } from "../middleware/auth.js";
+import { pool, query } from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { calculateDistanceInMeters } from "../utils/distance.js";
 
 const router = Router();
+
+// Only customer checkout endpoints are public. Every catalogue-management and
+// admin reporting/fulfilment endpoint in this legacy router requires an admin JWT.
+router.use((req, res, next) => {
+  const isPublicCheckout =
+    req.method === "POST" &&
+    (req.path === "/orders" || req.path === "/orders/initiate-payment");
+
+  if (isPublicCheckout) return next();
+  return requireAdmin(req, res, next);
+});
 
 // Ensure customer_orders has location, customer, & distance columns
 query(`
@@ -228,6 +240,10 @@ router.post("/orders/initiate-payment", asyncHandler(async (req, res) => {
     couponCode: z.string().optional().nullable(),
   }).parse(req.body);
 
+  if (!env.razorpayKeyId || !env.razorpayKeySecret) {
+    return res.status(503).json({ message: "Online payments are not configured yet." });
+  }
+
   let subtotal = 0;
   const itemsList: { plantId: string; price: number; quantity: number; categoryId: string }[] = [];
 
@@ -349,7 +365,9 @@ router.post("/orders", asyncHandler(async (req, res) => {
       .update(`${input.razorpayOrderId}|${input.razorpayPaymentId}`)
       .digest("hex");
 
-    if (expectedSignature !== input.razorpaySignature) {
+    const expected = Buffer.from(expectedSignature, "hex");
+    const received = Buffer.from(input.razorpaySignature, "hex");
+    if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
       throw new Error("Razorpay payment signature verification failed.");
     }
   }
@@ -359,7 +377,8 @@ router.post("/orders", asyncHandler(async (req, res) => {
   const formattedAddress = [input.addressLine, input.city, input.postalCode].filter(Boolean).join(", ");
 
   // Begin transaction
-  await query("BEGIN");
+  const client = await pool.connect();
+  await client.query("BEGIN");
 
   try {
     let subtotal = 0;
@@ -396,7 +415,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
     // 1.5 Calculate Coupon Discount if applicable
     let discount = 0;
     if (input.couponCode) {
-      const couponRes = await query(
+      const couponRes = await client.query(
         "select * from coupons where upper(code) = upper($1) and is_active = true and expiry_date >= current_date",
         [input.couponCode]
       );
@@ -457,7 +476,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
 
     // 3. Insert items and reduce stock
     for (const item of itemsToInsert) {
-      await query(
+      await client.query(
         `insert into customer_order_items
          (order_id, plant_id, plant_name, quantity, unit_price, total_price)
          values ($1, $2, $3, $4, $5, $6)`,
@@ -472,7 +491,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
       );
 
       // Reduce stock
-      await query(
+      await client.query(
         `update plants
          set stock_quantity = stock_quantity - $2,
              status = case when stock_quantity - $2 = 0 then 'out_of_stock'::plant_status else 'available'::plant_status end,
@@ -482,14 +501,14 @@ router.post("/orders", asyncHandler(async (req, res) => {
       );
 
       // Add inventory record
-      await query(
+      await client.query(
         "insert into inventory (plant_id, change_type, quantity, note) values ($1, 'sale', $2, $3)",
         [item.plantId, -item.quantity, `Sale order ${orderNumber}`]
       );
     }
 
     // 4. Record payment in payments table
-    await query(
+    await client.query(
       `insert into payments (order_id, provider, method, amount, status, transaction_reference)
        values ($1, $2, $3, $4, $5, $6)`,
       [
@@ -502,10 +521,10 @@ router.post("/orders", asyncHandler(async (req, res) => {
       ]
     );
 
-    await query("COMMIT");
+    await client.query("COMMIT");
 
     // Retrieve full order with items
-    const fullOrderRes = await query(
+    const fullOrderRes = await client.query(
       `select o.*,
          (select json_agg(oi.*) from customer_order_items oi where oi.order_id = o.id) as items
        from customer_orders o
@@ -516,8 +535,10 @@ router.post("/orders", asyncHandler(async (req, res) => {
     res.status(201).json({ data: fullOrderRes.rows[0] });
 
   } catch (error: any) {
-    await query("ROLLBACK");
+    await client.query("ROLLBACK");
     res.status(400).json({ message: error.message || "Checkout failed" });
+  } finally {
+    client.release();
   }
 }));
 
