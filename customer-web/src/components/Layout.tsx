@@ -80,8 +80,8 @@ export function Layout() {
   );
 
   return (
-    <div className="min-h-screen bg-cream text-slate-900 dark:bg-[#08120c] dark:text-white">
-      <header className="sticky top-0 z-40 border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-[#08120c]/85">
+    <div className="min-h-screen bg-[#1b2820] text-[#e9e7d9]">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#1b2820]/95 text-[#e9e7d9] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:h-20 sm:gap-4 sm:px-6 lg:px-8">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation menu">
             <Menu className="h-6 w-6" />
@@ -89,7 +89,7 @@ export function Layout() {
           <Link to="/" className="mr-1 flex h-12 w-28 items-center sm:mr-2 sm:h-14 sm:w-32">
             <img src="/logo.png" alt="Lagao.shop" className="h-full w-auto object-contain transition-all duration-300 dark:brightness-110 dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]" />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm font-bold text-slate-700 dark:text-slate-200 lg:flex">{nav}</nav>
+          <nav className="hidden items-center gap-6 text-sm font-bold text-[#d6dfd0] lg:flex">{nav}</nav>
           <div className="group relative hidden lg:block">
             <button className="text-sm font-bold">Categories</button>
             <div className="invisible absolute left-0 top-8 w-64 rounded-lg bg-white p-2 opacity-0 shadow-soft transition group-hover:visible group-hover:opacity-100 dark:bg-[#102517]">
@@ -104,7 +104,7 @@ export function Layout() {
           {/* Desktop Search Bar */}
           {location.pathname !== "/" && (
             <div ref={searchRef} className="relative ml-auto hidden min-w-72 items-center md:flex">
-              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500 dark:bg-white/10">
+              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-[#2b3b30] px-4 py-2 text-[#e9e7d9] shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500">
                 <Search className="h-4 w-4 text-slate-400" />
                 <input
                   value={searchQuery}
@@ -125,7 +125,7 @@ export function Layout() {
 
               {/* Desktop Autocomplete dropdown */}
               {hasSuggestions && (
-                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-white/95 py-2 shadow-xl backdrop-blur-lg dark:border-white/10 dark:bg-[#102517]/95">
+                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#26372d]/98 py-2 text-[#e9e7d9] shadow-xl backdrop-blur-lg">
                   {matchingCategories.length > 0 && (
                     <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                       <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
@@ -179,7 +179,7 @@ export function Layout() {
           )}
 
 
-          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
+          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#2b3b30] p-2 text-[#e9e7d9] shadow-sm">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
           </Link>
@@ -216,7 +216,7 @@ export function Layout() {
 
             {/* Mobile Autocomplete Dropdown */}
             {hasSuggestions && (
-              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-white/98 shadow-xl backdrop-blur-lg dark:border-white/10 dark:bg-[#102517]/98">
+              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#26372d]/98 text-[#e9e7d9] shadow-xl backdrop-blur-lg">
                 {matchingCategories.length > 0 && (
                   <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                     <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
@@ -272,7 +272,7 @@ export function Layout() {
 
       {open ? (
         <div className="fixed inset-0 z-50 bg-black/40 lg:hidden">
-          <div className="h-full w-80 bg-white p-5 dark:bg-[#102517]">
+          <div className="h-full w-80 bg-[#26372d] p-5 text-[#e9e7d9]">
             <div className="mb-8 flex items-center justify-between">
               <Link to="/" className="flex h-14 w-32 items-center">
                 <img src="/logo.png" alt="Lagao.shop" className="h-full w-auto object-contain transition-all duration-300 dark:brightness-110 dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]" />
