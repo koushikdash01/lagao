@@ -19,7 +19,7 @@ export default {
           900: "#14532d",
           950: "#052e16",
         },
-        cream: "#eeede4",
+        cream: "#1b2820",
         clay: "#b7653f"
       },
       boxShadow: {
