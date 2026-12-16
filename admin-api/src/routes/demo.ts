@@ -386,7 +386,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
 
     // 1. Validate stock and calculate prices
     for (const item of input.items) {
-      const plantRes = await query<{ name: string; price: number; discount_price: number | null; stock_quantity: number; category_id: string }>(
+      const plantRes = await client.query<{ name: string; price: number; discount_price: number | null; stock_quantity: number; category_id: string }>(
         "select name, price, discount_price, stock_quantity, category_id from plants where id = $1 for update",
         [item.plantId]
       );
@@ -449,7 +449,7 @@ router.post("/orders", asyncHandler(async (req, res) => {
     const total = taxableAmount + tax + delivery;
 
     // 2. Insert order with customer info, location and calculated distance in meters
-    const orderRes = await query<{ id: string }>(
+    const orderRes = await client.query<{ id: string }>(
       `insert into customer_orders
        (order_number, customer_name, customer_email, subtotal, tax_amount, delivery_charge, discount_amount, total_amount, payment_method, payment_status, status, shipping_address, latitude, longitude, distance_meters)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'placed', $11, $12, $13, $14)
