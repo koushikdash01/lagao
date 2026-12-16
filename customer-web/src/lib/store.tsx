@@ -111,7 +111,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           sunlight: p.sunlight_requirement || "Low to bright indirect",
           image: p.image_url || "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=80&w=900&auto=format&fit=crop",
           description: p.description,
-          categoryId: p.category_id
+          categoryId: p.category_id,
+          productKind: p.product_kind || "plant",
+          sku: p.sku || undefined,
+          unitLabel: p.unit_label || "piece"
         }));
         setPlantsState(mapped);
       } else {

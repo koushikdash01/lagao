@@ -137,6 +137,9 @@ function formatImageUrl(url: string): string {
         method: "POST",
         body: JSON.stringify({
           name,
+          productKind,
+          sku: sku || null,
+          unitLabel,
           scientificName: scientificName || null,
           categoryId,
           description,
@@ -144,9 +147,9 @@ function formatImageUrl(url: string): string {
           discountPrice: discountPrice === "" ? null : Number(discountPrice),
           stockQuantity,
           type,
-          sunlightRequirement: sunlight,
-          wateringFrequency: watering,
-          potSize,
+          sunlightRequirement: productKind === "plant" ? sunlight : null,
+          wateringFrequency: productKind === "plant" ? watering : null,
+          potSize: productKind === "plant" ? potSize : null,
           imageUrl: formatImageUrl(imageUrl) || null,
         }),
       });
@@ -903,7 +906,7 @@ export function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const loadOrders = async () => { setLoading(true); try { const res = await apiRequest<{ data: any[] }>("/demo/orders"); setOrders(res.data); } catch (e) { console.error(e); } finally { setLoading(false); } };
   useEffect(() => { loadOrders(); }, []);
-  const updateOrder = async (id: string, patch: Record<string, unknown>) => { try { await apiRequest(`/demo/orders/${id}`, { method: "PATCH", body: JSON.stringify(patch) }); await loadOrders(); } catch (e: any) { alert(e?.message || "Failed to update order"); } };
+  const updateOrder = async (id: string, patch: Record<string, unknown>) => { try { if (patch.status === "cancelled") await apiRequest(`/demo/orders/${id}/cancel`, { method: "POST" }); else await apiRequest(`/demo/orders/${id}`, { method: "PATCH", body: JSON.stringify(patch) }); await loadOrders(); } catch (e: any) { alert(e?.message || "Failed to update order"); } };
   const editOrder = (o: any) => {
     const customerName = window.prompt("Customer name", o.customer_name || ""); if (customerName === null) return;
     const customerEmail = window.prompt("Customer email", o.customer_email || ""); if (customerEmail === null) return;

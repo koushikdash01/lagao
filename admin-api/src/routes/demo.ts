@@ -204,7 +204,7 @@ router.post("/plants", asyncHandler(async (req, res) => {
 
   // Retrieve the full record
   const fullResult = await query(
-    `select p.*, c.name as category_name
+    `select p.*, c.name as category_name, (select image_url from plant_images where plant_id = p.id order by sort_order asc limit 1) as image_url
      from plants p
      left join categories c on c.id = p.category_id
      where p.id = $1`,
@@ -548,6 +548,21 @@ router.post("/orders", asyncHandler(async (req, res) => {
   }
 }));
 
+router.patch("/orders/:id", asyncHandler(async (req, res) => {
+  const input = z.object({
+    status: z.enum(["placed","confirmed","packed","shipped","delivered"]).optional(),
+    customerName: z.string().min(2).optional(),
+    customerEmail: z.string().email().optional(),
+    shippingAddress: z.string().optional().nullable(),
+    shippingCarrier: z.string().optional().nullable(),
+    trackingNumber: z.string().optional().nullable(),
+    adminNote: z.string().optional().nullable(),
+  }).parse(req.body);
+  const result = await query(`update customer_orders set status=coalesce($2::customer_order_status,status), customer_name=coalesce($3,customer_name), customer_email=coalesce($4,customer_email), shipping_address=coalesce($5,shipping_address), shipping_carrier=coalesce($6,shipping_carrier), tracking_number=coalesce($7,tracking_number), admin_note=coalesce($8,admin_note), updated_at=now() where id=$1 returning *`, [req.params.id,input.status ?? null,input.customerName ?? null,input.customerEmail ?? null,input.shippingAddress ?? null,input.shippingCarrier ?? null,input.trackingNumber ?? null,input.adminNote ?? null]);
+  if (!result.rows[0]) return res.status(404).json({message:"Order not found"});
+  res.json({data:result.rows[0]});
+}));
+
 // 7. POST /api/demo/orders/:id/confirm
 router.post("/orders/:id/confirm", asyncHandler(async (req, res) => {
   const result = await query(
@@ -562,72 +577,28 @@ router.post("/orders/:id/confirm", asyncHandler(async (req, res) => {
 
 // 8. POST /api/demo/orders/:id/cancel (Cancel Order & Restore Stock)
 router.post("/orders/:id/cancel", asyncHandler(async (req, res) => {
-  await query("BEGIN");
-
+  const client = await pool.connect();
   try {
-    // 1. Get order details and current status
-    const orderRes = await query<{ status: string; order_number: string }>(
-      "select status, order_number from customer_orders where id = $1 for update",
-      [req.params.id]
-    );
-
+    await client.query("BEGIN");
+    const orderRes = await client.query("select status, order_number from customer_orders where id = $1 for update", [req.params.id]);
     const order = orderRes.rows[0];
-    if (!order) {
-      throw new Error("Order not found");
-    }
-
-    if (order.status === "cancelled") {
-      throw new Error("Order is already cancelled");
-    }
-
-    // 2. Get order items
-    const itemsRes = await query<{ plant_id: string; quantity: number }>(
-      "select plant_id, quantity from customer_order_items where order_id = $1",
-      [req.params.id]
-    );
-
-    // 3. Update status
-    await query(
-      "update customer_orders set status = 'cancelled', payment_status = 'refunded', updated_at = now() where id = $1",
-      [req.params.id]
-    );
-
-    // 4. Restore stock
+    if (!order) throw new Error("Order not found");
+    if (order.status === "cancelled") throw new Error("Order is already cancelled");
+    if (order.status === "shipped" || order.status === "delivered") throw new Error("Shipped or delivered orders cannot be cancelled here; process a return instead.");
+    const itemsRes = await client.query("select plant_id, quantity from customer_order_items where order_id = $1", [req.params.id]);
+    await client.query("update customer_orders set status = 'cancelled', payment_status = case when payment_status = 'paid' then 'refunded'::customer_payment_status else payment_status end, updated_at = now() where id = $1", [req.params.id]);
     for (const item of itemsRes.rows) {
-      if (item.plant_id) {
-        await query(
-          `update plants
-           set stock_quantity = stock_quantity + $2,
-               status = 'available'::plant_status,
-               updated_at = now()
-           where id = $1`,
-          [item.plant_id, item.quantity]
-        );
-
-        // Add inventory record
-        await query(
-          "insert into inventory (plant_id, change_type, quantity, note) values ($1, 'return', $2, $3)",
-          [item.plant_id, item.quantity, `Cancelled order ${order.order_number}`]
-        );
-      }
+      if (!item.plant_id) continue;
+      await client.query("update plants set stock_quantity = stock_quantity + $2, status = 'available'::plant_status, updated_at = now() where id = $1", [item.plant_id, item.quantity]);
+      await client.query("insert into inventory (plant_id, change_type, quantity, note) values ($1, 'return', $2, $3)", [item.plant_id, item.quantity, `Cancelled order ${order.order_number}`]);
     }
-
-    await query("COMMIT");
-
-    const fullOrderRes = await query(
-      `select o.*,
-         (select json_agg(oi.*) from customer_order_items oi where oi.order_id = o.id) as items
-       from customer_orders o
-       where o.id = $1`,
-      [req.params.id]
-    );
-
-    res.json({ data: fullOrderRes.rows[0] });
-
+    await client.query("COMMIT");
+    const full = await client.query("select o.*, (select json_agg(oi.*) from customer_order_items oi where oi.order_id=o.id) as items from customer_orders o where o.id=$1", [req.params.id]);
+    res.json({ data: full.rows[0] });
   } catch (error: any) {
-    await query("ROLLBACK");
+    await client.query("ROLLBACK").catch(() => undefined);
     res.status(400).json({ message: error.message || "Cancellation failed" });
-  }
+  } finally { client.release(); }
 }));
 
 // 9. PATCH /api/demo/plants/:id/stock (Adjust Plant Stock Level)
