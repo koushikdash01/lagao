@@ -1,4 +1,4 @@
-import { Heart, Menu, Moon, Search, ShoppingBag, Sun, User, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { categories } from "../data/catalog";
@@ -14,19 +14,12 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, wishlist, plants } = useStore();
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("theme");
-      if (saved !== null) return saved === "dark";
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-    return false;
-  });
+
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+    document.documentElement.classList.remove("dark");
+    localStorage.removeItem("theme");
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -185,9 +178,7 @@ export function Layout() {
             </div>
           )}
 
-          <button onClick={() => setDark(!dark)} aria-label="Toggle dark mode" className="ml-auto rounded-full bg-white p-2 shadow-sm dark:bg-white/10 md:ml-0">
-            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
+
           <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
