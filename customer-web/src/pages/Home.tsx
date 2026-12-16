@@ -12,8 +12,8 @@ const demoImages = {
 };
 
 const categories = [
-  { number: "01", name: "Plants", description: "A little green for your windowsill, balcony or garden.", image: demoImages.plants, available: true, href: "/catalog" },
-  { number: "02", name: "Seeds", description: "For the things you want to grow from the very beginning.", image: demoImages.seeds, available: false, href: "/catalog" },
+  { number: "01", name: "Plants", description: "A little green for your windowsill, balcony or garden.", image: demoImages.plants, href: "/catalog" },
+  { number: "02", name: "Seeds", description: "For the things you want to grow from the very beginning.", image: demoImages.seeds, href: "/catalog" },
   { number: "03", name: "Compost", description: "Good soil is where every good garden begins.", image: demoImages.compost, available: false, href: "/catalog" },
 ];
 
@@ -85,11 +85,11 @@ export function Home() {
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#152319]/75 via-transparent to-black/5" />
                   <span className="absolute left-5 top-5 text-xs font-medium tracking-[0.2em] text-white/85">{category.number} / 03</span>
-                  {!category.available && <span className="absolute right-5 top-5 rounded-full border border-white/50 bg-black/20 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">Coming soon</span>}
+                  
                   <div className="absolute bottom-0 left-0 right-0 p-6 text-white sm:p-7">
                     <h3 className="font-serif text-3xl font-medium">{category.name}</h3>
                     <p className="mt-2 max-w-xs text-sm leading-6 text-white/80">{category.description}</p>
-                    <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]">{category.available ? "Browse collection" : "Coming soon"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                    <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]">"Explore collection" <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
                   </div>
                 </Link>
               </article>
@@ -98,6 +98,24 @@ export function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 sm:py-24 lg:px-16">
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div><p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8b7955]">A few ideas for your garden</p><h2 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">Small beginnings. Good things.</h2></div>
+          <p className="max-w-xs text-xs leading-6 text-[#687267] dark:text-[#b7c0b2]">Sample product listings for the first version of the shop. Names, photographs and prices can all be replaced later.</p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-3">
+          {[
+            { name: "Basil Seeds", detail: "Herb seeds · Sample pack", price: "₹49", image: "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?q=85&w=900&auto=format&fit=crop" },
+            { name: "Vermicompost", detail: "Organic soil nourishment · Sample 1 kg", price: "₹99", image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=85&w=900&auto=format&fit=crop" },
+            { name: "Garden Compost", detail: "Soil conditioner · Sample 1 kg", price: "₹79", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=85&w=900&auto=format&fit=crop" },
+          ].map((item) => (
+            <article key={item.name} className="group">
+              <div className="relative overflow-hidden bg-[#e5e1d5]"><div className="aspect-[5/4]"><img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" /></div><span className="absolute left-4 top-4 bg-[#f4f1e8]/95 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#52634f]">Sample listing</span></div>
+              <div className="flex items-start justify-between gap-3 border-b border-[#d3d0c3] py-4 dark:border-white/15"><div><h3 className="font-serif text-2xl font-medium">{item.name}</h3><p className="mt-1 text-xs text-[#73796e] dark:text-[#b7c0b2]">{item.detail}</p></div><span className="pt-1 text-sm font-semibold">{item.price}</span></div>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 sm:py-28 lg:px-16">
         <div className="mb-10 flex items-end justify-between gap-4">
           <div>
