@@ -7,7 +7,7 @@ import { FloatingCheckoutBar } from "./FloatingCheckoutBar";
 import { Footer } from "./Footer";
 
 export function Layout() {
-  const [open, setOpen] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -70,36 +70,15 @@ export function Layout() {
 
   const hasSuggestions = showSuggestions && (matchingCategories.length > 0 || matchingPlants.length > 0);
 
-  const nav = (
-    <>
-      <NavLink to="/catalog">Plants</NavLink>
-    </>
-  );
-
   return (
     <div className="min-h-screen bg-[#1b2820] text-[#e9e7d9]">
       <header className="sticky top-0 z-40 border-b border-[#d8d5c8] bg-[#eeeade]/95 text-[#29372d] shadow-[0_2px_16px_rgba(25,38,28,0.06)] backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
-          <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation menu">
-            <Menu className="h-6 w-6" />
-          </button>
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
           <Link to="/" className="flex h-12 w-28 shrink-0 items-center sm:h-14 sm:w-32">
             <img src="/logo.png" alt="Lagao.shop" className="h-12 w-auto object-contain sm:h-14" />
           </Link>
-          <nav className="hidden shrink-0 items-center gap-6 text-sm font-bold text-[#344437] lg:flex">{nav}</nav>
-          <div className="group relative hidden shrink-0 lg:block">
-            <button className="text-sm font-bold">Categories</button>
-            <div className="invisible absolute left-0 top-8 w-64 rounded-lg bg-white p-2 opacity-0 shadow-soft transition group-hover:visible group-hover:opacity-100 dark:bg-[#102517]">
-              {categories.map((category) => (
-                <Link key={category} to={`/catalog?category=${encodeURIComponent(category)}`} className="block rounded-md px-3 py-2 text-sm hover:bg-leaf-50 dark:hover:bg-white/10">
-                  {category}
-                </Link>
-              ))}
-            </div>
-          </div>
-
           {/* Desktop Search Bar */}
-          <div ref={searchRef} className="relative mx-4 hidden w-full max-w-md flex-1 items-center md:flex">
+          <div ref={searchRef} className="relative mx-auto hidden w-full max-w-xl items-center md:flex">
               <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-[#dfe3d8] px-4 py-2 text-[#29372d] shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500">
                 <Search className="h-4 w-4 text-slate-400" />
                 <input
@@ -172,6 +151,7 @@ export function Layout() {
                 </div>
               )}
           </div>
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
           <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#dce2d5] p-2 text-[#344437] shadow-sm">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
@@ -180,9 +160,10 @@ export function Layout() {
             <ShoppingBag className="h-5 w-5" />
             {cartCount ? <Badge value={cartCount} /> : null}
           </Link>
-          <Link to="/profile" aria-label="Profile" className="rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
+          <Link to="/profile" aria-label="Account" className="rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
             <User className="h-5 w-5" />
           </Link>
+          </div>
         </div>
 
         {/* Mobile Search Bar Row */}
@@ -260,20 +241,6 @@ export function Layout() {
             )}
         </div>
       </header>
-
-      {open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 lg:hidden">
-          <div className="h-full w-80 bg-[#26372d] p-5 text-[#f0eee3]">
-            <div className="mb-8 flex items-center justify-between">
-              <Link to="/" className="flex h-14 w-32 items-center">
-                <img src="/logo.png" alt="Lagao.shop" className="h-14 w-auto object-contain" />
-              </Link>
-              <button onClick={() => setOpen(false)}><X /></button>
-            </div>
-            <nav className="grid gap-4 text-base font-bold" onClick={() => setOpen(false)}>{nav}</nav>
-          </div>
-        </div>
-      ) : null}
 
       <div className={cartCount > 0 ? "pb-24 sm:pb-28" : ""}>
         <Outlet />
