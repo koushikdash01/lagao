@@ -18,7 +18,9 @@ export type SavedAddress = {
 type CartItem = Plant & { quantity: number };
 type StoreState = {
   plants: Plant[];
+  categories: string[];
   loadPlants: () => Promise<void>;
+  loadCategories: () => Promise<void>;
   cart: CartItem[];
   wishlist: Plant[];
   addToCart: (plant: Plant, quantity?: number) => void;
@@ -70,6 +72,7 @@ const defaultAddresses: SavedAddress[] = [
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [plantsState, setPlantsState] = useState<Plant[]>([]);
+  const [categoriesState, setCategoriesState] = useState<string[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Plant[]>([]);
   const [addresses, setAddresses] = useState<SavedAddress[]>(() => {
@@ -108,20 +111,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           sunlight: p.sunlight_requirement || "Low to bright indirect",
           image: p.image_url || "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=80&w=900&auto=format&fit=crop",
           description: p.description,
-          categoryId: p.category_id
+          categoryId: p.category_id,
+          productKind: p.product_kind || "plant",
+          sku: p.sku || undefined,
+          unitLabel: p.unit_label || "piece"
         }));
         setPlantsState(mapped);
       } else {
-        setPlantsState(defaultPlants);
+        setPlantsState([]);
       }
     } catch (e) {
-      console.error("Failed to load plants from database", e);
-      setPlantsState(defaultPlants);
+      console.error("Failed to load products from database", e);
+      setPlantsState([]);
+    }
+  };
+
+  const loadCategories = async () => {
+    try {
+      const res = await apiRequest<{ data: any[] }>("/storefront/categories");
+      setCategoriesState((res.data || []).map((c) => c.name).filter(Boolean));
+    } catch (e) {
+      console.error("Failed to load categories from database", e);
+      setCategoriesState([]);
     }
   };
 
   useEffect(() => {
     loadPlants();
+    loadCategories();
   }, []);
 
   const addAddress = (addrData: Omit<SavedAddress, "id">): SavedAddress => {
@@ -182,7 +199,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<StoreState>(() => ({
     plants: plantsState,
+    categories: categoriesState,
     loadPlants,
+    loadCategories,
     cart,
     wishlist,
     addToCart: (plant, quantity = 1) => {
@@ -208,7 +227,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     deleteAddress,
     setDefaultAddress,
     selectAddress
-  }), [plantsState, cart, wishlist, addresses, selectedAddressId, selectedAddress]);
+  }), [plantsState, categoriesState, cart, wishlist, addresses, selectedAddressId, selectedAddress]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
