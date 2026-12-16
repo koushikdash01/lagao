@@ -34,12 +34,20 @@ const app = express();
 app.use(helmet({
   contentSecurityPolicy: false
 }));
+const allowedOrigins = new Set([
+  ...env.corsOrigin.split(",").map((origin) => origin.trim()).filter(Boolean),
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+]);
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:") || origin === env.corsOrigin || env.corsOrigin === "*" || origin.endsWith(".vercel.app")) {
+    if (!origin || allowedOrigins.has(origin)) {
       callback(null, true);
     } else {
-      callback(null, true);
+      callback(new Error("Origin is not allowed by CORS"));
     }
   },
   credentials: true
