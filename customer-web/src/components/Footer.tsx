@@ -80,7 +80,7 @@ export function Footer() {
               <img
                 src="/logo.png"
                 alt="Lagao.shop"
-                className="h-11 sm:h-13 w-auto rounded-xl bg-white/95 p-1.5 shadow-md transition hover:opacity-90"
+                className="h-11 sm:h-13 w-auto brightness-0 invert opacity-90 transition hover:opacity-100"
               />
             </Link>
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-white/75">

@@ -1,32 +1,25 @@
-import { Heart, Menu, Moon, Search, ShoppingBag, Sun, User, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { categories } from "../data/catalog";
 import { useStore } from "../lib/store";
 import { FloatingCheckoutBar } from "./FloatingCheckoutBar";
 import { Footer } from "./Footer";
 
 export function Layout() {
-  const [open, setOpen] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, wishlist, plants } = useStore();
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("theme");
-      if (saved !== null) return saved === "dark";
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-    return false;
-  });
+
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+    document.documentElement.classList.remove("dark");
+    localStorage.removeItem("theme");
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -77,42 +70,17 @@ export function Layout() {
 
   const hasSuggestions = showSuggestions && (matchingCategories.length > 0 || matchingPlants.length > 0);
 
-  const nav = (
-    <>
-      <NavLink to="/catalog">Plants</NavLink>
-      <NavLink to="/about">About</NavLink>
-      <NavLink to="/faqs">FAQs</NavLink>
-      <NavLink to="/contact">Contact</NavLink>
-    </>
-  );
-
   return (
-    <div className="min-h-screen bg-cream text-slate-900 dark:bg-[#08120c] dark:text-white">
-      <header className="sticky top-0 z-40 border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-[#08120c]/85">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:h-20 sm:gap-4 sm:px-6 lg:px-8">
-          <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation menu">
-            <Menu className="h-6 w-6" />
-          </button>
-          <Link to="/" className="mr-1 flex h-12 w-28 items-center sm:mr-2 sm:h-14 sm:w-32">
-            <img src="/logo.png" alt="Lagao.shop" className="h-full w-auto object-contain transition-all duration-300 dark:brightness-110 dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]" />
+    <div className="min-h-screen bg-[#1b2820] text-[#e9e7d9]">
+      <header className="sticky top-0 z-40 border-b border-[#d8d5c8] bg-[#F6F5F1] text-[#29372d] shadow-[0_2px_16px_rgba(25,38,28,0.06)] backdrop-blur">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+          <Link to="/" className="flex h-12 w-28 shrink-0 items-center sm:h-14 sm:w-32">
+            <img src="/logo.png" alt="Lagao.shop" className="h-12 w-auto object-contain sm:h-14" />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm font-bold text-slate-700 dark:text-slate-200 lg:flex">{nav}</nav>
-          <div className="group relative hidden lg:block">
-            <button className="text-sm font-bold">Categories</button>
-            <div className="invisible absolute left-0 top-8 w-64 rounded-lg bg-white p-2 opacity-0 shadow-soft transition group-hover:visible group-hover:opacity-100 dark:bg-[#102517]">
-              {categories.map((category) => (
-                <Link key={category} to={`/catalog?category=${encodeURIComponent(category)}`} className="block rounded-md px-3 py-2 text-sm hover:bg-leaf-50 dark:hover:bg-white/10">
-                  {category}
-                </Link>
-              ))}
-            </div>
-          </div>
-
           {/* Desktop Search Bar */}
-          {location.pathname !== "/" && (
-            <div ref={searchRef} className="relative ml-auto hidden min-w-72 items-center md:flex">
-              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500 dark:bg-white/10">
-                <Search className="h-4 w-4 text-slate-400" />
+          <div ref={searchRef} className="relative mx-auto hidden w-full max-w-2xl items-center md:flex">
+              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-3 rounded-full border border-[#c9d0c5] bg-white px-5 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
+                <Search className="h-5 w-5 text-[#536452]" />
                 <input
                   value={searchQuery}
                   onChange={(e) => {
@@ -120,7 +88,7 @@ export function Layout() {
                     setShowSuggestions(true);
                   }}
                   onFocus={() => setShowSuggestions(true)}
-                  className="w-full bg-transparent text-sm outline-none"
+                  className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                   placeholder="Search plants, categories..."
                 />
                 {searchQuery && (
@@ -132,7 +100,7 @@ export function Layout() {
 
               {/* Desktop Autocomplete dropdown */}
               {hasSuggestions && (
-                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-white/95 py-2 shadow-xl backdrop-blur-lg dark:border-white/10 dark:bg-[#102517]/95">
+                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#fffefa] py-2 text-[#29372d] shadow-xl backdrop-blur-lg">
                   {matchingCategories.length > 0 && (
                     <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                       <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
@@ -182,30 +150,26 @@ export function Layout() {
                   </button>
                 </div>
               )}
-            </div>
-          )}
-
-          <button onClick={() => setDark(!dark)} aria-label="Toggle dark mode" className="ml-auto rounded-full bg-white p-2 shadow-sm dark:bg-white/10 md:ml-0">
-            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
-          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
+          </div>
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#e3e9df] p-2 text-[#344437] shadow-sm">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
           </Link>
-          <Link to="/cart" aria-label="Cart" className="relative rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
+          <Link to="/cart" aria-label="Cart" className="relative rounded-full bg-[#e3e9df] p-2 text-[#344437] shadow-sm">
             <ShoppingBag className="h-5 w-5" />
             {cartCount ? <Badge value={cartCount} /> : null}
           </Link>
-          <Link to="/profile" aria-label="Profile" className="rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
+          <Link to="/profile" aria-label="Account" className="rounded-full bg-white p-2 shadow-sm dark:bg-white/10">
             <User className="h-5 w-5" />
           </Link>
+          </div>
         </div>
 
         {/* Mobile Search Bar Row */}
-        {location.pathname !== "/" && (
-          <div className="border-t border-black/5 px-4 pb-3 pt-2 dark:border-white/10 md:hidden">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center rounded-xl bg-white px-3.5 py-2.5 shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500 dark:bg-white/10">
-              <Search className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
+        <div className="border-t border-black/5 px-4 pb-3 pt-2 dark:border-white/10 md:hidden">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center rounded-xl border border-[#c9d0c5] bg-white px-4 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
+              <Search className="mr-3 h-5 w-5 shrink-0 text-[#536452]" />
               <input
                 value={searchQuery}
                 onChange={(e) => {
@@ -213,7 +177,7 @@ export function Layout() {
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
-                className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                 placeholder="Search plants, categories..."
               />
               {searchQuery && (
@@ -225,7 +189,7 @@ export function Layout() {
 
             {/* Mobile Autocomplete Dropdown */}
             {hasSuggestions && (
-              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-white/98 shadow-xl backdrop-blur-lg dark:border-white/10 dark:bg-[#102517]/98">
+              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#fffefa] text-[#29372d] shadow-xl backdrop-blur-lg">
                 {matchingCategories.length > 0 && (
                   <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                     <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
@@ -275,23 +239,8 @@ export function Layout() {
                 </button>
               </div>
             )}
-          </div>
-        )}
-      </header>
-
-      {open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 lg:hidden">
-          <div className="h-full w-80 bg-white p-5 dark:bg-[#102517]">
-            <div className="mb-8 flex items-center justify-between">
-              <Link to="/" className="flex h-14 w-32 items-center">
-                <img src="/logo.png" alt="Lagao.shop" className="h-full w-auto object-contain transition-all duration-300 dark:brightness-110 dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]" />
-              </Link>
-              <button onClick={() => setOpen(false)}><X /></button>
-            </div>
-            <nav className="grid gap-4 text-base font-bold" onClick={() => setOpen(false)}>{nav}</nav>
-          </div>
         </div>
-      ) : null}
+      </header>
 
       <div className={cartCount > 0 ? "pb-24 sm:pb-28" : ""}>
         <Outlet />

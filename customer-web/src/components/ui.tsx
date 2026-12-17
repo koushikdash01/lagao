@@ -50,6 +50,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
   const discountPercent = plant.discountPrice
     ? Math.round(((plant.price - plant.discountPrice) / plant.price) * 100)
     : 0;
+  const isPlant = !plant.productKind || plant.productKind.toLowerCase() === "plant";
 
   if (viewMode === "list") {
     return (
@@ -215,9 +216,9 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
           </span>
         )}
 
-        {/* Type tag pill */}
+        {/* Product type tag */}
         <span className="absolute left-2 bottom-2 z-10 rounded-md bg-stone-900/80 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300 backdrop-blur-md dark:bg-black/80">
-          {plant.type}
+          {isPlant ? plant.type : plant.productKind}
         </span>
 
         {/* Quick View Button */}
@@ -252,10 +253,10 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-leaf-700 truncate max-w-[70%] dark:text-leaf-400">
               {plant.category}
             </span>
-            <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-500 shrink-0">
+            {isPlant && <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-500 shrink-0">
               <Star className="h-3 w-3 fill-current" />
               {plant.rating}
-            </span>
+            </span>}
           </div>
 
           <Link
@@ -265,10 +266,10 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
             {plant.name}
           </Link>
 
-          <div className="mt-1 flex items-center gap-1 text-[10px] text-stone-500 dark:text-stone-400 truncate">
+          {isPlant && <div className="mt-1 flex items-center gap-1 text-[10px] text-stone-500 dark:text-stone-400 truncate">
             <Sun className="h-2.5 w-2.5 text-amber-500 shrink-0" />
             <span className="truncate">{plant.sunlight}</span>
-          </div>
+          </div>}
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-stone-100 pt-2 dark:border-white/5">
