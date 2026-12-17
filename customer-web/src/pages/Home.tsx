@@ -44,12 +44,6 @@ export function Home() {
     .filter((product) => matchesName(product, beginnerKeywords))
     .slice(0, 4);
 
-  const categoryCounts = {
-    plant: plants.filter((product) => getKind(product) === "plant").length,
-    seed: plants.filter((product) => getKind(product) === "seed").length,
-    compost: plants.filter((product) => getKind(product) === "compost").length,
-  };
-
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       <section id="shop" className="mx-auto max-w-[1440px] px-4 pb-8 pt-7 sm:px-7 lg:px-12 lg:pb-12 lg:pt-10">
@@ -84,7 +78,6 @@ export function Home() {
           link="/catalog"
           linkLabel="Browse all products"
         />
-      />
 
       <ProductSection
           eyebrow="Start small"
