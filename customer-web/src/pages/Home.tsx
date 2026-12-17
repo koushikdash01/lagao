@@ -94,7 +94,7 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 pt-8 pb-4 sm:px-8 sm:pt-8 sm:pb-4 lg:px-12 lg:pt-8 lg:pb-4">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-7 lg:px-12 lg:py-8">
         <div className="relative isolate h-[370px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[420px] sm:rounded-[1.75rem] lg:h-[460px]">
         {heroSlides.map((slide, index) => (
           <div
@@ -246,7 +246,7 @@ function ProductSection({
   compactTop?: boolean;
 }) {
   return (
-    <section className={`bg-[#2c382f] ${compactTop ? "pt-4 pb-6 lg:pt-4 lg:pb-8" : "py-6 lg:py-8"}`}>
+    <section className={`bg-[#2c382f] ${compactTop ? "pt-0 pb-6 lg:pt-0 lg:pb-8" : "py-6 lg:py-8"}`}>
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
