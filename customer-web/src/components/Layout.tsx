@@ -78,9 +78,9 @@ export function Layout() {
             <img src="/logo.png" alt="Lagao.shop" className="h-12 w-auto object-contain sm:h-14" />
           </Link>
           {/* Desktop Search Bar */}
-          <div ref={searchRef} className="relative mx-auto hidden w-full max-w-xl items-center md:flex">
-              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-2 rounded-full bg-[#dfe3d8] px-4 py-2 text-[#29372d] shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500">
-                <Search className="h-4 w-4 text-slate-400" />
+          <div ref={searchRef} className="relative mx-auto hidden w-full max-w-2xl items-center md:flex">
+              <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-3 rounded-full border border-[#c9d0c5] bg-white px-5 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
+                <Search className="h-5 w-5 text-[#536452]" />
                 <input
                   value={searchQuery}
                   onChange={(e) => {
@@ -88,7 +88,7 @@ export function Layout() {
                     setShowSuggestions(true);
                   }}
                   onFocus={() => setShowSuggestions(true)}
-                  className="w-full bg-transparent text-sm outline-none"
+                  className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                   placeholder="Search plants, categories..."
                 />
                 {searchQuery && (
@@ -168,8 +168,8 @@ export function Layout() {
 
         {/* Mobile Search Bar Row */}
         <div className="border-t border-black/5 px-4 pb-3 pt-2 dark:border-white/10 md:hidden">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center rounded-xl bg-[#dfe3d8] px-3.5 py-2.5 text-[#29372d] shadow-sm transition-all focus-within:ring-2 focus-within:ring-leaf-500">
-              <Search className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center rounded-xl border border-[#c9d0c5] bg-white px-4 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
+              <Search className="mr-3 h-5 w-5 shrink-0 text-[#536452]" />
               <input
                 value={searchQuery}
                 onChange={(e) => {
@@ -177,7 +177,7 @@ export function Layout() {
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
-                className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                 placeholder="Search plants, categories..."
               />
               {searchQuery && (
