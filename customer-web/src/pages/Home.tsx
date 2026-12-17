@@ -19,7 +19,7 @@ const shopCards = [
 const winterKeywords = [
   "pea", "coriander", "dhaniya", "spinach", "palak", "radish", "mooli", "carrot",
   "beetroot", "cabbage", "cauliflower", "tomato", "fenugreek", "methi", "mustard",
-  "marigold", "petunia", " calendula", "chrysanthemum", "lettuce", "broccoli",
+  "marigold", "petunia", "calendula", "chrysanthemum", "lettuce", "broccoli",
 ];
 
 const beginnerKeywords = [
@@ -28,24 +28,20 @@ const beginnerKeywords = [
 ];
 
 const getKind = (product: { productKind?: string }) => (product.productKind || "plant").toLowerCase();
-const matchesTerms = (product: { name: string; category: string; description: string }, terms: string[]) => {
-  const searchable = `${product.name} ${product.category} ${product.description}`.toLowerCase();
-  return terms.some((term) => searchable.includes(term.trim()));
+const matchesName = (product: { name: string }, terms: string[]) => {
+  const name = product.name.toLowerCase();
+  return terms.some((term) => name.includes(term));
 };
 
 export function Home() {
   const { plants } = useStore();
 
   const winterPicks = plants
-    .filter((product) => {
-      const kind = getKind(product);
-      if (kind === "compost") return true;
-      return matchesTerms(product, winterKeywords);
-    })
+    .filter((product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, winterKeywords))
     .slice(0, 4);
 
   const beginnerPicks = plants
-    .filter((product) => matchesTerms(product, beginnerKeywords))
+    .filter((product) => matchesName(product, beginnerKeywords))
     .slice(0, 4);
 
   const categoryCounts = {
@@ -59,8 +55,8 @@ export function Home() {
       <section id="shop" className="mx-auto max-w-[1440px] px-4 pb-8 pt-7 sm:px-7 lg:px-12 lg:pb-12 lg:pt-10">
         <div className="mb-6 max-w-2xl">
           <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#b8c6a9]"><Sprout className="h-4 w-4" /> From our garden to yours</p>
-          <h1 className="text-4xl font-semibold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl">Make room for a little more green.</h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[#c7cec1] sm:text-base">Plants, seeds and growing essentials for the garden you're building.</p>
+          <h1 className="text-4xl font-semibold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl">Shop by category.</h1>
+          <p className="mt-4 max-w-xl text-sm leading-6 text-[#c7cec1] sm:text-base">Find plants, seeds and growing essentials for the garden you're building.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {shopCards.map((card) => (
@@ -80,49 +76,24 @@ export function Home() {
         </div>
       </section>
 
-      {winterPicks.length > 0 && (
-        <ProductSection
+      <ProductSection
           eyebrow="Seasonal collection · West Bengal"
           title="Right for the season."
           subtitle="Winter-friendly plants, seeds and soil essentials for the months ahead."
           products={winterPicks}
-          link="/catalog?kind=seed"
-          linkLabel="Explore seasonal picks"
+          link="/catalog"
+          linkLabel="Browse all products"
         />
-      )}
+      />
 
-      {beginnerPicks.length > 0 && (
-        <ProductSection
+      <ProductSection
           eyebrow="Start small"
           title="New to gardening?"
           subtitle="Easy-going plants and seeds that make a first garden feel less intimidating."
           products={beginnerPicks}
           link="/catalog"
-          linkLabel="Find your first plants"
+          linkLabel="Browse beginner-friendly picks"
         />
-      )}
-
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 lg:px-12 lg:py-16">
-        <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#aab5a4]">Browse the full collection</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Explore by category.</h2>
-            <p className="mt-2 text-sm text-[#c7cec1]">Go straight to the things you need for your garden.</p>
-          </div>
-          <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">View everything <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {shopCards.map((card) => (
-            <Link key={card.kind} to={`/catalog?kind=${card.kind}`} className="flex items-center justify-between rounded-2xl border border-[#526153] bg-[#354238] px-5 py-5 transition hover:border-[#91a486] hover:bg-[#3a493d]">
-              <div>
-                <h3 className="text-lg font-semibold">{card.name}</h3>
-                <p className="mt-1 text-xs text-[#b8c6b0]">{categoryCounts[card.kind as keyof typeof categoryCounts]} {categoryCounts[card.kind as keyof typeof categoryCounts] === 1 ? "item" : "items"} available</p>
-              </div>
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#465747] text-[#e2eadb]"><ArrowRight className="h-4 w-4" /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <section className="mx-auto grid max-w-[1440px] gap-8 px-4 py-12 sm:px-7 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-12 lg:py-16">
         <div className="relative overflow-hidden rounded-[1.5rem]">
@@ -183,9 +154,16 @@ function ProductSection({
           </div>
           <Link to={link} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">{linkLabel} <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-          {products.map((product) => <PlantCard key={product.id} plant={product} />)}
-        </div>
+        {products.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {products.map((product) => <PlantCard key={product.id} plant={product} />)}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">
+            {title === "Right for the season." ? "We're updating this collection with products suited to the current growing season." : "Beginner-friendly picks will appear here as the collection grows."}
+            <Link to="/catalog" className="ml-2 inline-flex items-center gap-1 font-semibold text-[#d6e0cd] hover:text-white">Browse the collection <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </div>
+        )}
       </div>
     </section>
   );
