@@ -97,7 +97,8 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="relative isolate h-[420px] overflow-hidden bg-[#17251b] sm:h-[500px] lg:h-[560px]">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pt-8">
+        <div className="relative isolate h-[360px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[410px] sm:rounded-[2rem] lg:h-[450px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
@@ -108,26 +109,26 @@ export function Home() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/85 via-[#101b14]/50 to-[#101b14]/15" />
           </div>
         ))}
-        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] items-center px-5 py-14 sm:px-10 lg:px-16">
-          <div className="max-w-3xl pb-10 text-white">
-            <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#d5dfca]">
+        <div className="relative z-10 flex h-full items-center px-6 pb-12 sm:px-10 lg:px-14">
+          <div className="max-w-[620px] text-white">
+            <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#d5dfca] sm:text-xs">
               <Sprout className="h-4 w-4" /> {heroSlides[activeSlide].eyebrow}
             </p>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-white/75">Lagao · {heroSlides[activeSlide].name}</p>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75 sm:text-sm">Lagao · {heroSlides[activeSlide].name}</p>
+            <h1 className="max-w-[600px] text-[2.15rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem]">
               {heroSlides[activeSlide].title}
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/85 sm:text-lg">{heroSlides[activeSlide].detail}</p>
+            <p className="mt-4 max-w-md text-sm leading-6 text-white/85 sm:mt-5 sm:text-base sm:leading-7">{heroSlides[activeSlide].detail}</p>
             <Link
               to={`/catalog?kind=${heroSlides[activeSlide].kind}`}
-              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#f6f5f1] px-6 py-3.5 text-sm font-bold text-[#29372d] transition hover:bg-white"
+              className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-[#f6f5f1] px-5 py-3 text-sm font-bold text-[#29372d] transition hover:bg-white sm:mt-6 sm:px-6"
             >
               Shop {heroSlides[activeSlide].name} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <div className="absolute bottom-5 left-5 right-5 z-20 flex items-center justify-between sm:bottom-7 sm:left-10 sm:right-10 lg:left-16 lg:right-16">
+        <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between sm:bottom-5 sm:left-8 sm:right-8 lg:left-10 lg:right-10">
           <div className="flex items-center gap-2" aria-label="Choose hero category">
             {heroSlides.map((slide, index) => (
               <button
@@ -145,6 +146,7 @@ export function Home() {
             <button type="button" aria-label="Previous category" onClick={() => showSlide(activeSlide - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronLeft className="h-5 w-5" /></button>
             <button type="button" aria-label="Next category" onClick={() => showSlide(activeSlide + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronRight className="h-5 w-5" /></button>
           </div>
+        </div>
         </div>
       </section>
 
