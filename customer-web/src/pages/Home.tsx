@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PlantCard } from "../components/ui";
+import { type Plant } from "../data/catalog";
 import { useStore } from "../lib/store";
 
 const heroSlides = [
@@ -32,6 +33,25 @@ const heroSlides = [
     detail: "Give your plants the care that begins beneath the surface.",
     image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=90&w=2200&auto=format&fit=crop",
   },
+];
+
+const seasonalDemoProducts: Plant[] = [
+  { id: "demo-spinach-seeds", sku: "DEMO-SEASON-01", name: "Spinach Seeds", category: "Vegetable Seeds", productKind: "seed", price: 35, rating: 4.8, stock: 30, type: "Outdoor", sunlight: "Full sun", unitLabel: "1 packet", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=80&w=900&auto=format&fit=crop", description: "A quick-growing leafy green suited to the cool-season kitchen garden." },
+  { id: "demo-coriander-seeds", sku: "DEMO-SEASON-02", name: "Coriander Seeds", category: "Herb Seeds", productKind: "seed", price: 30, rating: 4.7, stock: 30, type: "Outdoor", sunlight: "Full sun", unitLabel: "1 packet", image: "https://images.unsplash.com/photo-1515586000433-45406d8e6662?q=80&w=900&auto=format&fit=crop", description: "Grow fresh coriander leaves in a pot or a small garden bed." },
+  { id: "demo-marigold-plant", sku: "DEMO-SEASON-03", name: "Marigold Plant", category: "Flowering Plants", productKind: "plant", price: 49, rating: 4.8, stock: 20, type: "Outdoor", sunlight: "Full sun", unitLabel: "1 plant", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=80&w=900&auto=format&fit=crop", description: "A cheerful flowering plant for sunny balconies and winter gardens." },
+  { id: "demo-vermicompost", sku: "DEMO-SEASON-04", name: "Vermicompost", category: "Compost", productKind: "compost", price: 49, rating: 4.9, stock: 25, type: "Outdoor", sunlight: "Not applicable", unitLabel: "1 kg", image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=80&w=900&auto=format&fit=crop", description: "A nutrient-rich soil amendment for pots, beds and kitchen gardens." },
+];
+
+const beginnerDemoProducts: Plant[] = [
+  { id: "demo-snake-plant", sku: "DEMO-BEGINNER-01", name: "Snake Plant", category: "Indoor Plants", productKind: "plant", price: 199, rating: 4.8, stock: 20, type: "Indoor", sunlight: "Low to bright indirect", unitLabel: "1 plant", image: "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=80&w=900&auto=format&fit=crop", description: "A hardy indoor plant that tolerates low light and occasional missed watering." },
+  { id: "demo-chilli-seeds", sku: "DEMO-BEGINNER-02", name: "Green Chilli Seeds", category: "Vegetable Seeds", productKind: "seed", price: 25, rating: 4.7, stock: 30, type: "Outdoor", sunlight: "Full sun", unitLabel: "1 packet", image: "https://images.unsplash.com/photo-1588252303782-cb80119-?q=80&w=900&auto=format&fit=crop", description: "An easy kitchen-garden crop for a sunny pot or grow bag." },
+  { id: "demo-mint-plant", sku: "DEMO-BEGINNER-03", name: "Mint Plant", category: "Herb Plants", productKind: "plant", price: 49, rating: 4.8, stock: 20, type: "Outdoor", sunlight: "Morning sun / partial shade", unitLabel: "1 plant", image: "https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?q=80&w=900&auto=format&fit=crop", description: "A forgiving herb that grows well in a container with regular watering." },
+  { id: "demo-aloe-vera", sku: "DEMO-BEGINNER-04", name: "Aloe Vera", category: "Succulents", productKind: "plant", price: 79, rating: 4.8, stock: 20, type: "Outdoor", sunlight: "Bright indirect to full sun", unitLabel: "1 plant", image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?q=80&w=900&auto=format&fit=crop", description: "A low-maintenance succulent that prefers bright light and infrequent watering." },
+];
+
+const fillWithDemo = (live: Plant[], demo: Plant[]) => [
+  ...live.slice(0, 4),
+  ...demo.slice(0, Math.max(0, 4 - live.length)),
 ];
 
 const winterKeywords = [
@@ -70,46 +90,44 @@ export function Home() {
     (product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, winterKeywords),
   );
   const seasonalCompost = plants.filter((product) => getKind(product) === "compost");
-  const seasonalPicks = [...seasonalPlantsAndSeeds, ...seasonalCompost].slice(0, 4);
+  const seasonalPicks = fillWithDemo([...seasonalPlantsAndSeeds, ...seasonalCompost], seasonalDemoProducts);
 
-  const beginnerPicks = plants
-    .filter((product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, beginnerKeywords))
-    .slice(0, 4);
+  const beginnerPicks = fillWithDemo(plants.filter((product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, beginnerKeywords)), beginnerDemoProducts);
 
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
-      {/* 1. Full-screen rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="relative isolate min-h-[calc(100svh-84px)] overflow-hidden bg-[#17251b]">
+      {/* 1. Rotating category hero */}
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="relative isolate h-[420px] overflow-hidden bg-[#17251b] sm:h-[500px] lg:h-[560px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
             aria-hidden={activeSlide !== index}
-            className={`absolute inset-0 transition-opacity duration-1000 ${activeSlide === index ? "z-0 opacity-100" : "z-[-1] opacity-0"}`}
+            className={`absolute inset-0 transition-opacity duration-1000 ${activeSlide === index ? "z-0 opacity-100" : "pointer-events-none z-[-1] opacity-0"}`}
           >
             <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/85 via-[#101b14]/50 to-[#101b14]/15" />
           </div>
         ))}
-        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-84px)] max-w-[1440px] items-center px-5 py-20 sm:px-10 lg:px-16">
+        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] items-center px-5 py-14 sm:px-10 lg:px-16">
           <div className="max-w-3xl pb-10 text-white">
             <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#d5dfca]">
               <Sprout className="h-4 w-4" /> {heroSlides[activeSlide].eyebrow}
             </p>
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-white/75">Lagao · {heroSlides[activeSlide].name}</p>
-            <h1 className="max-w-3xl text-5xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-8xl">
+            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
               {heroSlides[activeSlide].title}
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-white/85 sm:text-lg">{heroSlides[activeSlide].detail}</p>
             <Link
               to={`/catalog?kind=${heroSlides[activeSlide].kind}`}
-              className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f6f5f1] px-7 py-4 text-sm font-bold text-[#29372d] transition hover:bg-white"
+              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#f6f5f1] px-6 py-3.5 text-sm font-bold text-[#29372d] transition hover:bg-white"
             >
               Shop {heroSlides[activeSlide].name} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <div className="absolute bottom-7 left-5 right-5 z-20 flex items-center justify-between sm:bottom-10 sm:left-10 sm:right-10 lg:left-16 lg:right-16">
+        <div className="absolute bottom-5 left-5 right-5 z-20 flex items-center justify-between sm:bottom-7 sm:left-10 sm:right-10 lg:left-16 lg:right-16">
           <div className="flex items-center gap-2" aria-label="Choose hero category">
             {heroSlides.map((slide, index) => (
               <button
@@ -225,7 +243,7 @@ function ProductSection({
   eyebrow: string;
   title: string;
   subtitle: string;
-  products: ReturnType<typeof useStore>["plants"];
+  products: Plant[];
   link: string;
   linkLabel: string;
   emptyMessage: string;
@@ -243,7 +261,12 @@ function ProductSection({
         </div>
         {products.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-            {products.map((product) => <PlantCard key={product.id} plant={product} />)}
+            {products.map((product) => (
+              <div key={product.id} className="relative">
+                <PlantCard plant={product} />
+                {product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}
+              </div>
+            ))}
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">
