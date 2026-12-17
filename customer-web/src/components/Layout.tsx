@@ -71,7 +71,7 @@ export function Layout() {
   const hasSuggestions = showSuggestions && (matchingCategories.length > 0 || matchingPlants.length > 0);
 
   return (
-    <div className="min-h-screen bg-[#F6F5F1] text-[#29372d]">
+    <div className="min-h-screen bg-[#1b2820] text-[#e9e7d9]">
       <header className="sticky top-0 z-40 border-b border-[#d8d5c8] bg-[#F6F5F1] text-[#29372d] shadow-[0_2px_16px_rgba(25,38,28,0.06)] backdrop-blur">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
           <Link to="/" className="flex h-12 w-28 shrink-0 items-center sm:h-14 sm:w-32">
