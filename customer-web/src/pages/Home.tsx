@@ -97,8 +97,8 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pt-8">
-        <div className="relative isolate h-[360px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[410px] sm:rounded-[2rem] lg:h-[450px]">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 pt-5 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8">
+        <div className="relative isolate h-[300px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[360px] sm:rounded-[2rem] lg:h-[420px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
@@ -109,7 +109,7 @@ export function Home() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/85 via-[#101b14]/50 to-[#101b14]/15" />
           </div>
         ))}
-        <div className="relative z-10 flex h-full items-center px-6 pb-12 sm:px-10 lg:px-14">
+        <div className="relative z-10 flex h-full items-center px-6 sm:px-10 lg:px-14">
           <div className="max-w-[620px] text-white">
             <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#d5dfca] sm:text-xs">
               <Sprout className="h-4 w-4" /> {heroSlides[activeSlide].eyebrow}
