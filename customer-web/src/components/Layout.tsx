@@ -71,7 +71,7 @@ export function Layout() {
   const hasSuggestions = showSuggestions && (matchingCategories.length > 0 || matchingPlants.length > 0);
 
   return (
-    <div className="min-h-screen bg-[#1b2820] text-[#e9e7d9]">
+    <div className="min-h-screen bg-[#F6F5F1] text-[#29372d]">
       <header className="sticky top-0 z-40 border-b border-[#d8d5c8] bg-[#F6F5F1] text-[#29372d] shadow-[0_2px_16px_rgba(25,38,28,0.06)] backdrop-blur">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
           <Link to="/" className="flex h-12 w-28 shrink-0 items-center sm:h-14 sm:w-32">
@@ -100,7 +100,7 @@ export function Layout() {
 
               {/* Desktop Autocomplete dropdown */}
               {hasSuggestions && (
-                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#f2f0e7] py-2 text-[#29372d] shadow-xl backdrop-blur-lg">
+                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#fffefa] py-2 text-[#29372d] shadow-xl backdrop-blur-lg">
                   {matchingCategories.length > 0 && (
                     <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                       <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
@@ -152,11 +152,11 @@ export function Layout() {
               )}
           </div>
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
-          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#dce2d5] p-2 text-[#344437] shadow-sm">
+          <Link to="/wishlist" aria-label="Wishlist" className="relative rounded-full bg-[#e3e9df] p-2 text-[#344437] shadow-sm">
             <Heart className="h-5 w-5" />
             {wishlist.length ? <Badge value={wishlist.length} /> : null}
           </Link>
-          <Link to="/cart" aria-label="Cart" className="relative rounded-full bg-[#dce2d5] p-2 text-[#344437] shadow-sm">
+          <Link to="/cart" aria-label="Cart" className="relative rounded-full bg-[#e3e9df] p-2 text-[#344437] shadow-sm">
             <ShoppingBag className="h-5 w-5" />
             {cartCount ? <Badge value={cartCount} /> : null}
           </Link>
@@ -189,7 +189,7 @@ export function Layout() {
 
             {/* Mobile Autocomplete Dropdown */}
             {hasSuggestions && (
-              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#f2f0e7] text-[#29372d] shadow-xl backdrop-blur-lg">
+              <div className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-[#fffefa] text-[#29372d] shadow-xl backdrop-blur-lg">
                 {matchingCategories.length > 0 && (
                   <div className="border-b border-black/5 px-3 py-2 dark:border-white/5">
                     <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Categories</p>
