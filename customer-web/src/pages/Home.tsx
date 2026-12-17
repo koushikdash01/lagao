@@ -94,7 +94,7 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-9 lg:px-12 lg:py-10">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-6 lg:px-12 lg:pt-8 lg:pb-6">
         <div className="relative isolate h-[370px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[420px] sm:rounded-[1.75rem] lg:h-[460px]">
         {heroSlides.map((slide, index) => (
           <div
@@ -165,7 +165,7 @@ export function Home() {
       />
 
       {/* 4. Browse the full collection by category */}
-      <section className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+      <section className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
         <div className="mb-8 max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">Explore the catalogue</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Shop by category.</h2>
@@ -186,7 +186,7 @@ export function Home() {
       </section>
 
       {/* 5. From our garden */}
-      <section className="border-y border-[#435144] bg-[#202d24] py-14 lg:py-20">
+      <section className="border-y border-[#435144] bg-[#202d24] py-10 lg:py-14">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-12">
           <div className="flex min-h-[300px] flex-col justify-between rounded-[1.5rem] border border-dashed border-[#687665] bg-[#29372d] p-7 sm:p-9">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#c2cfb8]"><Leaf className="h-4 w-4" /> From our garden</div>
@@ -206,7 +206,7 @@ export function Home() {
       </section>
 
       {/* 6. Why Lagao */}
-      <section className="py-14 lg:py-20">
+      <section className="py-10 lg:py-14">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-8 max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">Why Lagao</p>
@@ -243,7 +243,7 @@ function ProductSection({
   emptyMessage: string;
 }) {
   return (
-    <section className="bg-[#2c382f] py-12 lg:py-16">
+    <section className="bg-[#2c382f] py-8 lg:py-10">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
