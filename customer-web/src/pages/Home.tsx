@@ -1,4 +1,4 @@
-import { ArrowRight, Leaf, Sprout, Sun, ShieldCheck, PackageCheck, BookOpen } from "lucide-react";
+import { ArrowRight, Leaf, Sprout, ShieldCheck, PackageCheck, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -34,7 +34,7 @@ const matchesTerms = (product: { name: string; category: string; description: st
 };
 
 export function Home() {
-  const { plants, addToCart } = useStore();
+  const { plants } = useStore();
 
   const winterPicks = plants
     .filter((product) => {
