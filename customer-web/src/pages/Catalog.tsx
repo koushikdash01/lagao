@@ -259,8 +259,6 @@ export function Catalog() {
             </button>
           );
         })}
-      </div>
-
       </div>}
 
       {/* Mobile & Desktop Quick Controls Bar */}
