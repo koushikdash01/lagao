@@ -98,7 +98,7 @@ export function Home() {
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
       <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 pt-5 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8">
-        <div className="relative isolate h-[300px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[360px] sm:rounded-[2rem] lg:h-[420px]">
+        <div className="relative isolate h-[380px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[440px] sm:rounded-[2rem] lg:h-[500px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
