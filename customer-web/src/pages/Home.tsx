@@ -94,8 +94,8 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 lg:px-12 lg:py-7">
-        <div className="relative isolate h-[340px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[390px] sm:rounded-[1.75rem] lg:h-[430px]">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-9 lg:px-12 lg:py-10">
+        <div className="relative isolate h-[370px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[420px] sm:rounded-[1.75rem] lg:h-[460px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
@@ -108,7 +108,6 @@ export function Home() {
         ))}
         <div className="relative z-10 flex h-full items-center px-6 sm:px-10 lg:px-14">
           <div className="max-w-[620px] text-white">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/80 sm:text-sm">Lagao · {heroSlides[activeSlide].name}</p>
             <h1 className="max-w-[560px] text-[2rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.75rem] lg:text-[3.1rem]">
               {heroSlides[activeSlide].title}
             </h1>
