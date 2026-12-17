@@ -49,9 +49,11 @@ export function Catalog() {
 
   const querySearch = searchParams.get("q") || searchParams.get("search") || "";
   const queryCategory = searchParams.get("category") || "All";
+  const queryKind = searchParams.get("kind") || "all";
 
   const [search, setSearch] = useState(querySearch);
   const [category, setCategory] = useState(queryCategory);
+  const [kind, setKind] = useState(queryKind);
   const [sort, setSort] = useState("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -62,7 +64,8 @@ export function Catalog() {
   useEffect(() => {
     if (querySearch !== search) setSearch(querySearch);
     if (queryCategory !== category) setCategory(queryCategory);
-  }, [querySearch, queryCategory]);
+    if (queryKind !== kind) setKind(queryKind);
+  }, [querySearch, queryCategory, queryKind]);
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
@@ -83,6 +86,7 @@ export function Catalog() {
   const handleResetAll = () => {
     setSearch("");
     setCategory("All");
+    setKind("all");
     setSort("newest");
     setFilters(initialFilters);
     setSearchParams(new URLSearchParams(), { replace: true });
@@ -92,13 +96,14 @@ export function Catalog() {
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (category !== "All") count++;
+    if (kind !== "all") count++;
     if (filters.type !== "all") count++;
     if (filters.priceRange !== "all") count++;
     if (filters.sunlight !== "all") count++;
     if (filters.minRating > 0) count++;
     if (search.trim()) count++;
     return count;
-  }, [category, filters, search]);
+  }, [category, kind, filters, search]);
 
   // Compute item count per category
   const categoryCounts = useMemo(() => {
@@ -125,6 +130,7 @@ export function Catalog() {
       // Category
       const matchesCategory =
         category === "All" || plant.category.toLowerCase() === category.toLowerCase();
+      const matchesKind = kind === "all" || (plant.productKind || "plant").toLowerCase() === kind.toLowerCase();
 
       // Environment Type
       const matchesType = filters.type === "all" || plant.type === filters.type;
@@ -152,6 +158,7 @@ export function Catalog() {
       return (
         matchesSearch &&
         matchesCategory &&
+        matchesKind &&
         matchesType &&
         matchesPrice &&
         matchesSunlight &&
@@ -167,7 +174,7 @@ export function Catalog() {
     if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
 
     return result;
-  }, [plants, search, category, sort, filters]);
+  }, [plants, search, category, kind, sort, filters]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
