@@ -94,7 +94,7 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-7">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 lg:px-12 lg:py-7">
         <div className="relative isolate h-[340px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[390px] sm:rounded-[1.75rem] lg:h-[430px]">
         {heroSlides.map((slide, index) => (
           <div
