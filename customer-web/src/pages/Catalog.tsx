@@ -50,6 +50,8 @@ export function Catalog() {
   const querySearch = searchParams.get("q") || searchParams.get("search") || "";
   const queryCategory = searchParams.get("category") || "All";
   const queryKind = searchParams.get("kind") || "all";
+  const collectionLabel = queryKind === "seed" ? "Seeds" : queryKind === "compost" ? "Compost" : "Plants";
+  const isPlantCollection = queryKind === "all" || queryKind === "plant";
 
   const [search, setSearch] = useState(querySearch);
   const [category, setCategory] = useState(queryCategory);
@@ -181,7 +183,7 @@ export function Catalog() {
   };
 
   if (plants.length === 0) {
-    return <PageLoader text="Fetching fresh nursery plants..." />;
+    return <PageLoader text="Loading the collection..." />;
   }
 
   return (
@@ -191,14 +193,14 @@ export function Catalog() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-leaf-950 dark:text-white tracking-tight">
-              Plant Collection
+              {collectionLabel} Collection
             </h1>
             <span className="rounded-full bg-leaf-100/80 px-2.5 py-0.5 text-xs font-bold text-leaf-800 dark:bg-leaf-950/80 dark:text-leaf-300">
-              {filtered.length} {filtered.length === 1 ? "Plant" : "Plants"}
+              {filtered.length} {filtered.length === 1 ? "item" : "items"}
             </span>
           </div>
           <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-            Hand-picked healthy green plants delivered right to your doorstep.
+            {queryKind === "seed" ? "Seeds to start your next growing project." : queryKind === "compost" ? "Growing essentials to nourish your soil." : "Plants and growing essentials for your home and garden."}
           </p>
         </div>
 
@@ -209,7 +211,7 @@ export function Catalog() {
             type="text"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search plants, indoor, low light..."
+            placeholder={queryKind === "seed" ? "Search seeds..." : queryKind === "compost" ? "Search compost..." : "Search plants..."}
             className="w-full rounded-2xl border border-stone-200/90 bg-white/80 py-2.5 pl-10 pr-9 text-xs sm:text-sm text-stone-900 shadow-sm backdrop-blur-md transition placeholder:text-stone-400 focus:border-leaf-600 focus:outline-none focus:ring-2 focus:ring-leaf-600/20 dark:border-white/10 dark:bg-stone-900/80 dark:text-white dark:focus:border-leaf-500"
           />
           {search && (
@@ -225,7 +227,7 @@ export function Catalog() {
       </div>
 
       {/* Horizontal Scrollable Category Pills Bar */}
-      <div className="no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 mb-5 flex items-center gap-2 overflow-x-auto py-1">
+      {isPlantCollection && <div className="no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 mb-5 flex items-center gap-2 overflow-x-auto py-1">
         {["All", ...categories].map((cat) => {
           const isActive = category.toLowerCase() === cat.toLowerCase();
           const count = categoryCounts[cat] ?? 0;
@@ -258,6 +260,8 @@ export function Catalog() {
           );
         })}
       </div>
+
+      </div>}
 
       {/* Mobile & Desktop Quick Controls Bar */}
       <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white/80 p-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-stone-900/80">
@@ -427,10 +431,10 @@ export function Catalog() {
             <Sprout className="h-8 w-8" />
           </div>
           <h3 className="mt-4 text-lg font-extrabold text-stone-900 dark:text-white">
-            No plants match your search
+            No {collectionLabel.toLowerCase()} match your search
           </h3>
           <p className="mt-1 max-w-sm text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-            We couldn't find any plants matching your active search or filter parameters.
+            We couldn't find any {collectionLabel.toLowerCase()} matching your active search or filter parameters.
           </p>
 
           <button
