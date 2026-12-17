@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, ArrowLeft, Leaf, Sprout, ShieldCheck, PackageCheck, BookOpen,
+  ArrowRight, Leaf, Sprout, ShieldCheck, PackageCheck, BookOpen,
   ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
