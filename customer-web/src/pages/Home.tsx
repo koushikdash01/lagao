@@ -29,8 +29,8 @@ const beginnerKeywords = [
 
 const getKind = (product: { productKind?: string }) => (product.productKind || "plant").toLowerCase();
 const matchesName = (product: { name: string }, terms: string[]) => {
-  const name = product.name.toLowerCase();
-  return terms.some((term) => name.includes(term));
+  const name = ` ${product.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  return terms.some((term) => name.includes(` ${term} `));
 };
 
 export function Home() {
@@ -73,7 +73,7 @@ export function Home() {
       <ProductSection
           eyebrow="Seasonal collection · West Bengal"
           title="Right for the season."
-          subtitle="Winter-friendly plants, seeds and soil essentials for the months ahead."
+          subtitle="Seasonal plants and seeds suited to West Bengal's winter growing window."
           products={winterPicks}
           link="/catalog"
           linkLabel="Browse all products"
