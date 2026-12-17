@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, Leaf, Sprout, ShieldCheck, PackageCheck, BookOpen,
+  ArrowRight, Leaf, ShieldCheck, PackageCheck, BookOpen,
   ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,7 +12,6 @@ const heroSlides = [
   {
     name: "Plants",
     kind: "plant",
-    eyebrow: "Bring your space to life",
     title: "A little more green. A lot more life.",
     detail: "Find plants for your home, balcony and garden.",
     image: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=90&w=2200&auto=format&fit=crop",
@@ -20,7 +19,6 @@ const heroSlides = [
   {
     name: "Seeds",
     kind: "seed",
-    eyebrow: "Start something of your own",
     title: "Every garden begins somewhere.",
     detail: "Start small, sow a seed and see where it takes you.",
     image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=90&w=2200&auto=format&fit=crop",
@@ -28,7 +26,6 @@ const heroSlides = [
   {
     name: "Compost",
     kind: "compost",
-    eyebrow: "Feed the soil",
     title: "Better soil. Healthier growing.",
     detail: "Give your plants the care that begins beneath the surface.",
     image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=90&w=2200&auto=format&fit=crop",
@@ -97,8 +94,8 @@ export function Home() {
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
       {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 pt-5 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8">
-        <div className="relative isolate h-[380px] overflow-hidden rounded-[1.5rem] bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[440px] sm:rounded-[2rem] lg:h-[500px]">
+      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-7">
+        <div className="relative isolate h-[340px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[390px] sm:rounded-[1.75rem] lg:h-[430px]">
         {heroSlides.map((slide, index) => (
           <div
             key={slide.kind}
@@ -111,24 +108,20 @@ export function Home() {
         ))}
         <div className="relative z-10 flex h-full items-center px-6 sm:px-10 lg:px-14">
           <div className="max-w-[620px] text-white">
-            <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#d5dfca] sm:text-xs">
-              <Sprout className="h-4 w-4" /> {heroSlides[activeSlide].eyebrow}
-            </p>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75 sm:text-sm">Lagao · {heroSlides[activeSlide].name}</p>
-            <h1 className="max-w-[600px] text-[2.15rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/80 sm:text-sm">Lagao · {heroSlides[activeSlide].name}</p>
+            <h1 className="max-w-[560px] text-[2rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.75rem] lg:text-[3.1rem]">
               {heroSlides[activeSlide].title}
             </h1>
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/85 sm:mt-5 sm:text-base sm:leading-7">{heroSlides[activeSlide].detail}</p>
             <Link
               to={`/catalog?kind=${heroSlides[activeSlide].kind}`}
-              className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-[#f6f5f1] px-5 py-3 text-sm font-bold text-[#29372d] transition hover:bg-white sm:mt-6 sm:px-6"
+              className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#29372d] transition hover:bg-white sm:mt-7 sm:px-6"
             >
               Shop {heroSlides[activeSlide].name} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between sm:bottom-5 sm:left-8 sm:right-8 lg:left-10 lg:right-10">
+        <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between sm:bottom-5 sm:left-8 sm:right-8 lg:left-9 lg:right-9">
           <div className="flex items-center gap-2" aria-label="Choose hero category">
             {heroSlides.map((slide, index) => (
               <button
