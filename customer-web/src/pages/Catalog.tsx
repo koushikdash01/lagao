@@ -38,6 +38,70 @@ const plantFolders = [
   },
 ];
 
+
+const makeDemoPlant = (
+  id: string,
+  name: string,
+  category: string,
+  price: number,
+  type: "Indoor" | "Outdoor",
+  sunlight: string,
+  image: string,
+  description: string,
+): Plant => ({
+  id: `demo-${id}`,
+  name,
+  category,
+  price,
+  rating: 4.8,
+  stock: 20,
+  type,
+  sunlight,
+  image: `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
+  description,
+  productKind: "plant",
+  sku: `DEMO-FOLDER-${id.toUpperCase()}`,
+  unitLabel: "1 plant",
+});
+
+const demoProductsByFolder: Record<string, Plant[]> = {
+  "Flowering Plants": [
+    makeDemoPlant("hibiscus", "Red Hibiscus", "Flowering Plants", 129, "Outdoor", "Full sun", "photo-1490750967868-88aa4486c946", "A tropical flowering shrub with bold blooms for a sunny garden."),
+    makeDemoPlant("marigold", "Marigold Plant", "Flowering Plants", 49, "Outdoor", "Full sun", "photo-1508610048659-a06b669e3321", "A cheerful seasonal bloomer for pots, borders and balconies."),
+    makeDemoPlant("jasmine", "Mogra Jasmine", "Flowering Plants", 149, "Outdoor", "Morning sun", "photo-1596438459194-f275f413d6ff", "Fragrant white flowers and compact growth for a bright outdoor corner."),
+    makeDemoPlant("bougainvillea", "Bougainvillea", "Flowering Plants", 179, "Outdoor", "Full sun", "photo-1497250681960-ef046c08a56e", "A sun-loving climber with vivid colour and a naturally spreading habit."),
+    makeDemoPlant("ixora", "Ixora Dwarf", "Flowering Plants", 119, "Outdoor", "Bright direct", "photo-1466692476868-aef1dfb1e735", "A compact flowering shrub with clusters of small, bright blooms."),
+  ],
+  "Fruiting Plants": [
+    makeDemoPlant("lemon", "Kagzi Lemon", "Fruiting Plants", 249, "Outdoor", "Full sun", "photo-1591857177580-dc82b9ac4e1e", "A compact citrus plant suited to a sunny terrace or courtyard."),
+    makeDemoPlant("guava", "Thai Guava Sapling", "Fruiting Plants", 299, "Outdoor", "Full sun", "photo-1591073113125-e46713c829ed", "A young guava plant for a garden bed or a large outdoor container."),
+    makeDemoPlant("chilli", "Green Chilli Plant", "Fruiting Plants", 59, "Outdoor", "Full sun", "photo-1563565375-f3fdfdbefa83", "A productive kitchen-garden plant for a sunny pot or grow bag."),
+    makeDemoPlant("tomato", "Cherry Tomato Plant", "Fruiting Plants", 79, "Outdoor", "Full sun", "photo-1592841200221-a6898f307baa", "A compact tomato plant for a supported pot or balcony grow bag."),
+    makeDemoPlant("papaya", "Dwarf Papaya", "Fruiting Plants", 199, "Outdoor", "Full sun", "photo-1518977676601-b53f82aba655", "A young tropical fruit plant for a warm, open growing space."),
+  ],
+  "Ornamental Plants": [
+    makeDemoPlant("monstera", "Monstera Deliciosa", "Ornamental Plants", 349, "Indoor", "Bright indirect", "photo-1614594975525-e45190c55d0b", "Bold split leaves make this tropical foliage plant a striking feature."),
+    makeDemoPlant("areca", "Areca Palm", "Ornamental Plants", 299, "Indoor", "Bright filtered", "photo-1604762524889-3e2fcc145683", "A graceful palm that adds height and soft tropical texture."),
+    makeDemoPlant("croton", "Croton Petra", "Ornamental Plants", 159, "Outdoor", "Bright indirect", "photo-1501004318641-b39e6451bec6", "Colourful foliage brings contrast to patios and bright balconies."),
+    makeDemoPlant("syngonium", "Pink Syngonium", "Ornamental Plants", 129, "Indoor", "Medium indirect", "photo-1509423350716-97f9360b4e09", "An easy foliage plant with arrow-shaped leaves and soft colour."),
+    makeDemoPlant("money-plant", "Golden Money Plant", "Ornamental Plants", 89, "Indoor", "Low to bright indirect", "photo-1494438639946-1ebd1d20bf85", "A versatile trailing plant for shelves, hanging pots and bright corners."),
+  ],
+  "Indoor Plants": [
+    makeDemoPlant("snake", "Snake Plant", "Indoor Plants", 199, "Indoor", "Low to bright indirect", "photo-1593482892290-f54927ae2b7f", "A resilient upright houseplant that tolerates lower light and missed watering."),
+    makeDemoPlant("zz", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "photo-1632207691143-643e2c7a4b7d", "Glossy upright foliage and low-maintenance care for indoor spaces."),
+    makeDemoPlant("peace-lily", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "photo-1598880940080-ff9a29891b85", "Elegant green leaves and white blooms for a softly lit room."),
+    makeDemoPlant("rubber", "Rubber Plant", "Indoor Plants", 299, "Indoor", "Bright indirect", "photo-1509423350716-97f9360b4e09", "A sculptural indoor plant with broad, glossy leaves."),
+    makeDemoPlant("pothos", "Golden Pothos", "Indoor Plants", 99, "Indoor", "Low to bright indirect", "photo-1618221195710-dd6b41faaea6", "A forgiving trailing plant for shelves, railings and hanging baskets."),
+  ],
+  "Succulents": [
+    makeDemoPlant("aloe", "Aloe Vera", "Succulents", 79, "Outdoor", "Bright indirect to full sun", "photo-1509423350716-97f9360b4e09", "A hardy succulent that prefers bright light and infrequent watering."),
+    makeDemoPlant("jade", "Jade Plant", "Succulents", 99, "Indoor", "Bright indirect", "photo-1501004318641-b39e6451bec6", "A compact succulent with fleshy leaves and a tree-like form."),
+    makeDemoPlant("echeveria", "Echeveria", "Succulents", 89, "Outdoor", "Bright light", "photo-1509423350716-97f9360b4e09", "A neat rosette-forming succulent for a bright windowsill."),
+    makeDemoPlant("haworthia", "Haworthia", "Succulents", 119, "Indoor", "Bright indirect", "photo-1459411552884-841db9b3cc2a", "A small architectural succulent that suits compact spaces."),
+    makeDemoPlant("sedum", "Sedum Succulent", "Succulents", 89, "Outdoor", "Bright light", "photo-1485955900006-10f4d324d411", "A textured, drought-tolerant succulent for mixed planters."),
+  ],
+};
+
 const kindLabels: Record<string, { title: string; subtitle: string; image: string }> = {
   all: {
     title: "The Lagao collection",
@@ -87,7 +151,11 @@ export function Catalog() {
   const activeFolder = plantFolders.find((folder) => folder.name === selectedFolder);
   const folderProducts = useMemo(() => {
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
-    if (activeFolder) result = result.filter(activeFolder.match);
+    if (activeFolder) {
+      result = result.filter(activeFolder.match);
+      const demos = demoProductsByFolder[activeFolder.name] || [];
+      if (result.length < 5) result = [...result, ...demos.slice(0, 5 - result.length)];
+    }
     const term = search.trim().toLowerCase();
     if (term) {
       result = result.filter((p) =>
@@ -101,10 +169,10 @@ export function Catalog() {
   }, [plants, kind, activeFolder, search, sort]);
 
   const folderCounts = useMemo(
-    () => Object.fromEntries(plantFolders.map((folder) => [
-      folder.name,
-      plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length,
-    ])),
+    () => Object.fromEntries(plantFolders.map((folder) => {
+      const liveCount = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length;
+      return [folder.name, Math.max(liveCount, 5)];
+    })),
     [plants, kind]
   );
 
@@ -191,14 +259,21 @@ export function Catalog() {
 
             {folderProducts.length ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-                {folderProducts.map((plant) => <PlantCard key={plant.id} plant={plant} />)}
+                {folderProducts.map((plant) => (
+                  <div key={plant.id} className="relative">
+                    <PlantCard plant={plant} />
+                    {plant.sku?.startsWith("DEMO-FOLDER-") && (
+                      <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>
+                    )}
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="rounded-3xl border border-dashed border-[#566555] bg-[#2c382f] px-6 py-14 text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Sprout className="h-7 w-7" /></span>
-                <h3 className="mt-5 text-xl font-semibold">{search ? "No matches in this folder." : "This folder is being filled."}</h3>
+                <h3 className="mt-5 text-xl font-semibold">No matches in this folder.</h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#c7cec1]">
-                  {search ? "Try a different name or clear the search to see this folder again." : "We're adding more plants to this collection. Browse another folder or come back soon."}
+                  "Try a different name or clear the search to see this folder again."
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   {search && <button type="button" onClick={() => updateParams({ q: null })} className="rounded-full border border-[#82917e] px-5 py-2.5 text-sm font-semibold text-[#e8eddf]">Clear search</button>}
