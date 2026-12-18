@@ -9,7 +9,7 @@ import { useStore } from "../lib/store";
 export function PlantDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { plants, cart, addToCart, removeFromCart, updateQuantity, toggleWishlist, wishlist } = useStore();
+  const { plants, productsReady, cart, addToCart, removeFromCart, updateQuantity, toggleWishlist, wishlist } = useStore();
   const products = useMemo(() => getCatalogSearchProducts(plants), [plants]);
   const product = products.find((item) => String(item.id) === id);
   const [quantity, setQuantity] = useState(1);
@@ -33,6 +33,17 @@ export function PlantDetails() {
       .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
       .slice(0, 4);
   }, [products, product, productKind]);
+
+  if (!product && !productsReady) {
+    return (
+      <main className="grid min-h-[65vh] place-items-center bg-[#263229] px-5 text-[#f0eee3]">
+        <div className="text-center">
+          <Sprout className="mx-auto h-9 w-9 animate-pulse text-[#b7c6ad]" />
+          <p className="mt-4 text-sm text-[#c7cec1]">Loading product details…</p>
+        </div>
+      </main>
+    );
+  }
 
   if (!product) {
     return (
