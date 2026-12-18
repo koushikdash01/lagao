@@ -148,7 +148,7 @@ export function Home() {
         title="In season, right now."
         subtitle="Winter-friendly plants and seeds, alongside compost for preparing and feeding your soil."
         products={seasonalPicks}
-        link="/catalog"
+        link="/catalog?collection=seasonal"
         linkLabel="Browse the collection"
         emptyMessage="Seasonal products are being added to the catalogue. Check back as the winter collection takes shape."
       />
@@ -159,7 +159,7 @@ export function Home() {
         title="Easy for beginners."
         subtitle="Approachable plants and seeds for your first windowsill, balcony or garden bed."
         products={beginnerPicks}
-        link="/catalog"
+        link="/catalog?collection=beginner"
         linkLabel="Browse beginner-friendly picks"
         emptyMessage="Beginner-friendly picks will appear here as these products are added to the catalogue."
       />
