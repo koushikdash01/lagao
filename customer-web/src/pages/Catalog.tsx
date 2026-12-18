@@ -310,7 +310,7 @@ export function Catalog() {
                     <PlantCard plant={plant} />
                     {plant.sku?.startsWith("DEMO-FOLDER-") || plant.sku?.startsWith("DEMO-SEED-") || plant.sku?.startsWith("DEMO-COMPOST-") ? (
                       <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>
-                    )}
+                    ) : null}
                   </div>
                 ))}
               </div>
