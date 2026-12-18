@@ -205,12 +205,16 @@ const kindLabels: Record<string, { title: string; subtitle: string; image: strin
 export function Catalog() {
   const { plants } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
+  const isSearchResults = searchQuery.length > 0;
   const curatedCollection = (searchParams.get("collection") || "").toLowerCase();
   const isCuratedCollection = curatedCollection === "seasonal" || curatedCollection === "beginner";
   const kind = (searchParams.get("kind") || "plant").toLowerCase();
-  const collection = isCuratedCollection ? curatedCollectionLabels[curatedCollection] : (kindLabels[kind] || kindLabels.plant);
+  const collection = isSearchResults
+    ? { title: `Search results for “${searchParams.get("q") || ""}”`, subtitle: "Matching plants, seeds and growing essentials.", image: kindLabels.all.image }
+    : isCuratedCollection ? curatedCollectionLabels[curatedCollection] : (kindLabels[kind] || kindLabels.plant);
   const isPlantCollection = kind === "plant" || kind === "all";
-  const selectedFolder = isCuratedCollection ? "" : (searchParams.get("folder") || "");
+  const selectedFolder = isCuratedCollection || isSearchResults ? "" : (searchParams.get("folder") || "");
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -228,6 +232,15 @@ export function Catalog() {
 
   const activeFolder = isCuratedCollection ? undefined : (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
   const collectionProducts = useMemo(() => {
+    if (isSearchResults) {
+      const allProducts = [
+        ...plants,
+        ...Object.values(demoProductsByFolder).flat(),
+        ...demoProductsByKind.seed,
+        ...demoProductsByKind.compost,
+      ];
+      return [...new Map(allProducts.map((product) => [product.id, product])).values()];
+    }
     if (isCuratedCollection) {
       const allProducts = [
         ...plants,
@@ -249,9 +262,16 @@ export function Catalog() {
     if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
     if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat()];
     return result;
-  }, [plants, kind, isCuratedCollection, curatedCollection]);
+  }, [plants, kind, isCuratedCollection, curatedCollection, isSearchResults]);
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
+    if (isSearchResults) {
+      const terms = searchQuery.split(/\\s+/).filter(Boolean);
+      result = result.filter((product) => {
+        const searchable = `${product.name} ${product.category} ${product.type} ${product.description || ""}`.toLowerCase();
+        return terms.every((term) => searchable.includes(term));
+      });
+    }
     if (activeFolder) {
       if (kind === "plant") { result = result.filter((p) => (activeFolder as typeof plantFolders[number]).match(p)); }
       else result = result.filter((p) => p.category.toLowerCase() === activeFolder.name.toLowerCase());
@@ -260,7 +280,7 @@ export function Catalog() {
     if (sort === "price-high") result = [...result].sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
     if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [collectionProducts, kind, activeFolder, sort]);
+  }, [collectionProducts, kind, activeFolder, sort, isSearchResults, searchQuery]);
   const featuredProductIds: Record<string, string[]> = { plant: ["demo-hibiscus", "demo-lemon", "demo-monstera", "demo-snake"], seed: ["demo-seed-tomato", "demo-seed-marigold", "demo-seed-coriander"] };
   const featuredProducts = collectionProducts.filter((p) => featuredProductIds[kind]?.includes(p.id));
   const folderCounts = useMemo(() => {
@@ -287,7 +307,7 @@ export function Catalog() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {!isCuratedCollection && (isPlantCollection || kind === "seed") && !activeFolder && (
+        {!isCuratedCollection && !isSearchResults && (isPlantCollection || kind === "seed") && !activeFolder && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -323,7 +343,7 @@ export function Catalog() {
           </div>
         )}
 
-        {(isCuratedCollection || activeFolder || (!isPlantCollection && kind !== "seed")) && (
+        {(isCuratedCollection || isSearchResults || activeFolder || (!isPlantCollection && kind !== "seed")) && (
           <>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#435144] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -368,7 +388,7 @@ export function Catalog() {
             )}
           </>
         )}
-        {!isCuratedCollection && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
+        {!isCuratedCollection && !isSearchResults && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
           <section className="mt-14">
             <div className="mb-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">A little Lagao edit</p>
