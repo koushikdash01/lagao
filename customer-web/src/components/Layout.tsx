@@ -1,6 +1,6 @@
 import { Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { categories } from "../data/catalog";
 import { getCatalogSearchProducts } from "../pages/Catalog";
 import { useStore } from "../lib/store";
@@ -16,34 +16,32 @@ export function Layout() {
   const location = useLocation();
   const { cartCount, wishlist, plants } = useStore();
 
-  // Keep the homepage position when visitors move into a collection and return.
+  // Save scroll per history entry: PUSH starts at the top, POP restores the prior entry.
+  const navigationType = useNavigationType();
   const scrollPositions = useRef<Record<string, number>>({});
-  const activePath = useRef(location.pathname);
-  const latestScrollY = useRef(0);
+  const activeLocationKey = useRef(location.key);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const saveScrollPosition = () => {
-      latestScrollY.current = window.scrollY;
-      scrollPositions.current[activePath.current] = window.scrollY;
+      scrollPositions.current[activeLocationKey.current] = window.scrollY;
     };
-
     window.addEventListener("scroll", saveScrollPosition, { passive: true });
+
     return () => window.removeEventListener("scroll", saveScrollPosition);
   }, []);
 
   useLayoutEffect(() => {
-    const previousPath = activePath.current;
-    scrollPositions.current[previousPath] = latestScrollY.current;
-    activePath.current = location.pathname;
+    activeLocationKey.current = location.key;
+    const nextScrollY = navigationType === "POP"
+      ? scrollPositions.current[location.key] ?? 0
+      : 0;
 
-    if (location.pathname === "/" && previousPath === "/catalog") {
-      const homeScrollY = scrollPositions.current["/"] ?? 0;
-      window.scrollTo({ top: homeScrollY, left: 0, behavior: "instant" });
-      latestScrollY.current = homeScrollY;
-    } else {
-      latestScrollY.current = window.scrollY;
-    }
-  }, [location.pathname]);
+    window.scrollTo({ top: nextScrollY, left: 0, behavior: "instant" });
+  }, [location.key, navigationType]);
 
 
   useEffect(() => {
