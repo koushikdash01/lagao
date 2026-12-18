@@ -198,7 +198,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
 
   // Default Grid View
   return (
-    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-leaf-900/10 bg-white p-2.5 sm:p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-stone-900/80">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-leaf-900/10 bg-white p-2.5 sm:p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-stone-900/80">
       <div className="relative overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800">
         <Link to={`/plants/${plant.id}`} className="block">
           <img
@@ -247,7 +247,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
         </button>
       </div>
 
-      <div className="mt-2.5 flex flex-1 flex-col justify-between">
+      <div className="mt-2.5 flex min-h-[112px] flex-1 flex-col">
         <div>
           <div className="flex items-center justify-between gap-1">
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-leaf-700 truncate max-w-[70%] dark:text-leaf-400">
@@ -261,18 +261,22 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
 
           <Link
             to={`/plants/${plant.id}`}
-            className="mt-1 block text-xs sm:text-sm font-bold text-stone-900 hover:text-leaf-600 dark:text-stone-100 dark:hover:text-leaf-400 line-clamp-1 leading-tight"
+            className="mt-1 block min-h-[2.25em] text-xs sm:text-sm font-bold leading-tight text-stone-900 hover:text-leaf-600 dark:text-stone-100 dark:hover:text-leaf-400 line-clamp-2"
           >
             {plant.name}
           </Link>
 
-          {isPlant && <div className="mt-1 flex items-center gap-1 text-[10px] text-stone-500 dark:text-stone-400 truncate">
-            <Sun className="h-2.5 w-2.5 text-amber-500 shrink-0" />
-            <span className="truncate">{plant.sunlight}</span>
-          </div>}
+          <div className="mt-1 flex h-[14px] items-center gap-1 overflow-hidden text-[10px] text-stone-500 dark:text-stone-400">
+            {isPlant ? (
+              <>
+                <Sun className="h-2.5 w-2.5 shrink-0 text-amber-500" />
+                <span className="truncate">{plant.sunlight}</span>
+              </>
+            ) : <span className="invisible">No care note</span>}
+          </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-stone-100 pt-2 dark:border-white/5">
+        <div className="mt-auto flex min-h-[44px] items-center justify-between gap-1.5 border-t border-stone-100 pt-2 dark:border-white/5">
           <div className="flex flex-col">
             <span className="text-xs sm:text-sm md:text-base font-extrabold text-stone-900 dark:text-white">
               ₹{plant.discountPrice ?? plant.price}

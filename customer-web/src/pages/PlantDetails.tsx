@@ -18,13 +18,37 @@ export function PlantDetails() {
   const cartItem = cart.find((item) => item.id === plant.id);
   const wished = wishlist.some((item) => item.id === plant.id);
   const similar = plants.filter((item) => item.id !== plant.id).slice(0, 3);
+  const galleryPhotos = plant.productKind === "seed"
+    ? [
+        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=85&w=700&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=85&w=700&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=85&w=700&auto=format&fit=crop",
+      ]
+    : plant.productKind === "compost"
+      ? [
+          "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=85&w=700&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=85&w=700&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=85&w=700&auto=format&fit=crop",
+        ]
+      : [
+          "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=85&w=700&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=85&w=700&auto=format&fit=crop",
+          "https://images.unsplash.com/photo-1485955900006-10f4d324d411?q=85&w=700&auto=format&fit=crop",
+        ];
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <section className="grid gap-8 lg:grid-cols-2">
         <div className="grid gap-3">
           <img src={plant.image} alt={plant.name} className="aspect-square rounded-lg object-cover shadow-soft" />
-          <div className="grid grid-cols-4 gap-3">{[1, 2, 3, 4].map((item) => <img key={item} src={plant.image} alt="" className="aspect-square rounded-lg object-cover" />)}</div>
+          <div>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-400">More growing views · demo references</p>
+            <div className="grid grid-cols-3 gap-3">
+              {galleryPhotos.map((photo, index) => (
+                <img key={photo} src={photo} alt={`${plant.name} reference view ${index + 1}`} loading="lazy" className="aspect-square rounded-lg object-cover" />
+              ))}
+            </div>
+          </div>
         </div>
         <div>
           <p className="font-bold uppercase tracking-wide text-leaf-500">{plant.category}</p>
