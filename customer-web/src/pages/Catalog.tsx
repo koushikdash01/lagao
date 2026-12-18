@@ -152,6 +152,16 @@ const demoProductsByKind: Record<string, Plant[]> = {
   ],
 };
 
+export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
+  const allProducts = [
+    ...plants,
+    ...Object.values(demoProductsByFolder).flat(),
+    ...demoProductsByKind.seed,
+    ...demoProductsByKind.compost,
+  ];
+  return [...new Map(allProducts.map((product) => [product.id, product])).values()];
+}
+
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
   seasonal: {
     title: "In season, right now.",
@@ -233,13 +243,7 @@ export function Catalog() {
   const activeFolder = isCuratedCollection ? undefined : (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
   const collectionProducts = useMemo(() => {
     if (isSearchResults) {
-      const allProducts = [
-        ...plants,
-        ...Object.values(demoProductsByFolder).flat(),
-        ...demoProductsByKind.seed,
-        ...demoProductsByKind.compost,
-      ];
-      return [...new Map(allProducts.map((product) => [product.id, product])).values()];
+      return getCatalogSearchProducts(plants);
     }
     if (isCuratedCollection) {
       const allProducts = [
