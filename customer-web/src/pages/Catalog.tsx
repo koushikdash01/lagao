@@ -154,7 +154,7 @@ export function Catalog() {
     if (activeFolder) {
       result = result.filter(activeFolder.match);
       const demos = demoProductsByFolder[activeFolder.name] || [];
-      if (result.length < 5) result = [...result, ...demos.slice(0, 5 - result.length)];
+      result = [...result, ...demos];
     }
     const term = search.trim().toLowerCase();
     if (term) {
@@ -171,7 +171,7 @@ export function Catalog() {
   const folderCounts = useMemo(
     () => Object.fromEntries(plantFolders.map((folder) => {
       const liveCount = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length;
-      return [folder.name, Math.max(liveCount, 5)];
+      return [folder.name, liveCount + (demoProductsByFolder[folder.name]?.length || 0)];
     })),
     [plants, kind]
   );
