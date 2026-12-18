@@ -201,6 +201,7 @@ export function Catalog() {
   const collectionProducts = useMemo(() => {
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
     if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
+    if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat()];
     return result;
   }, [plants, kind]);
   const folderProducts = useMemo(() => {
@@ -217,8 +218,10 @@ export function Catalog() {
   const featuredProductIds: Record<string, string[]> = { plant: ["demo-hibiscus", "demo-lemon", "demo-monstera", "demo-snake"], seed: ["demo-seed-tomato", "demo-seed-marigold", "demo-seed-coriander"] };
   const featuredProducts = collectionProducts.filter((p) => featuredProductIds[kind]?.includes(p.id));
   const folderCounts = useMemo(() => {
-    const folders = kind === "seed" ? seedFolders : plantFolders;
-    return Object.fromEntries(folders.map((folder) => [folder.name, kind === "seed" ? collectionProducts.filter((p) => p.category.toLowerCase() === folder.name.toLowerCase()).length : plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
+    if (kind === "seed") {
+      return Object.fromEntries(seedFolders.map((folder) => [folder.name, collectionProducts.filter((p) => p.category.toLowerCase() === folder.name.toLowerCase()).length]));
+    }
+    return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
   }, [plants, kind, collectionProducts]);
   const resetFolder = () => updateParams({ folder: null });
   const goBack = () => { if (selectedFolder) resetFolder(); else if (window.history.length > 1) window.history.back(); else window.location.assign("/"); };
@@ -284,7 +287,7 @@ export function Catalog() {
               </div>
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                 <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-full border border-[#4a594c] bg-[#2c382f] px-4 py-3 text-sm text-[#f0eee3] outline-none focus:border-[#9cac91]">
-                  <option value="newest">Featured</option>
+                  <option value="newest">Default order</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
                   <option value="rating">Top Rated</option>
