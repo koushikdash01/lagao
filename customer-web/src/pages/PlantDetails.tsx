@@ -11,7 +11,7 @@ export function PlantDetails() {
   const navigate = useNavigate();
   const { plants, cart, addToCart, removeFromCart, updateQuantity, toggleWishlist, wishlist } = useStore();
   const products = useMemo(() => getCatalogSearchProducts(plants), [plants]);
-  const product = products.find((item) => item.id === id);
+  const product = products.find((item) => String(item.id) === id);
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState("");
 
