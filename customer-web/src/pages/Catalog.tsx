@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Leaf, Search, Sprout, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
@@ -175,6 +175,10 @@ export function Catalog() {
   const collection = kindLabels[kind] || kindLabels.plant;
   const isPlantCollection = kind === "plant" || kind === "all";
   const selectedFolder = searchParams.get("folder") || "";
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [kind, selectedFolder]);
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [sort, setSort] = useState("newest");
 
