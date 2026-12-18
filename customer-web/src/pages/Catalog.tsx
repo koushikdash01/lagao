@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, Leaf, Search, Sprout, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -38,6 +38,13 @@ const plantFolders = [
   },
 ];
 
+
+const seedFolders = [
+  { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://images.unsplash.com/photo-1592841200221-a6898f307baa?q=85&w=1000&auto=format&fit=crop" },
+  { name: "Flower Seeds", description: "Bring colour to balconies and gardens.", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=85&w=1000&auto=format&fit=crop" },
+  { name: "Herb Seeds", description: "Start a useful kitchen herb garden.", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=85&w=1000&auto=format&fit=crop" },
+  { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=85&w=1000&auto=format&fit=crop" },
+];
 
 const makeDemoPlant = (
   id: string,
@@ -179,12 +186,7 @@ export function Catalog() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [kind, selectedFolder]);
-  const [search, setSearch] = useState(searchParams.get("q") || "");
   const [sort, setSort] = useState("newest");
-
-  useEffect(() => {
-    setSearch(searchParams.get("q") || "");
-  }, [searchParams]);
 
   const updateParams = (updates: Record<string, string | null>) => {
     const next = new URLSearchParams(searchParams);
@@ -195,39 +197,31 @@ export function Catalog() {
     setSearchParams(next, { replace: true });
   };
 
-  const activeFolder = plantFolders.find((folder) => folder.name === selectedFolder);
-  const folderProducts = useMemo(() => {
+  const activeFolder = (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
+  const collectionProducts = useMemo(() => {
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
-    if (kind === "seed" || kind === "compost") {
-      result = [...result, ...(demoProductsByKind[kind] || [])];
-    }
+    if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
+    return result;
+  }, [plants, kind]);
+  const folderProducts = useMemo(() => {
+    let result = collectionProducts;
     if (activeFolder) {
-      result = result.filter(activeFolder.match);
-      const demos = demoProductsByFolder[activeFolder.name] || [];
-      result = [...result, ...demos];
-    }
-    const term = search.trim().toLowerCase();
-    if (term) {
-      result = result.filter((p) =>
-        [p.name, p.category, p.description, p.sunlight].some((v) => (v || "").toLowerCase().includes(term))
-      );
+      if (kind === "plant") { result = result.filter((p) => activeFolder.match(p)); result = [...result, ...(demoProductsByFolder[activeFolder.name] || [])]; }
+      else result = result.filter((p) => p.category.toLowerCase() === activeFolder.name.toLowerCase());
     }
     if (sort === "price-low") result = [...result].sort((a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price));
     if (sort === "price-high") result = [...result].sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
     if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [plants, kind, activeFolder, search, sort]);
-
-  const folderCounts = useMemo(
-    () => Object.fromEntries(plantFolders.map((folder) => {
-      const liveCount = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length;
-      return [folder.name, liveCount + (demoProductsByFolder[folder.name]?.length || 0)];
-    })),
-    [plants, kind]
-  );
-
-  const resetFolder = () => updateParams({ folder: null, q: null });
-
+  }, [collectionProducts, kind, activeFolder, sort]);
+  const featuredProductIds: Record<string, string[]> = { plant: ["demo-hibiscus", "demo-lemon", "demo-monstera", "demo-snake"], seed: ["demo-seed-tomato", "demo-seed-marigold", "demo-seed-coriander"] };
+  const featuredProducts = collectionProducts.filter((p) => featuredProductIds[kind]?.includes(p.id));
+  const folderCounts = useMemo(() => {
+    const folders = kind === "seed" ? seedFolders : plantFolders;
+    return Object.fromEntries(folders.map((folder) => [folder.name, kind === "seed" ? collectionProducts.filter((p) => p.category.toLowerCase() === folder.name.toLowerCase()).length : plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
+  }, [plants, kind, collectionProducts]);
+  const resetFolder = () => updateParams({ folder: null });
+  const goBack = () => { if (selectedFolder) resetFolder(); else if (window.history.length > 1) window.history.back(); else window.location.assign("/"); };
   return (
     <main className="min-h-screen bg-[#263229] pb-20 text-[#f0eee3]">
       <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-7 sm:px-8 lg:px-12 lg:pt-10">
@@ -238,31 +232,27 @@ export function Catalog() {
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c2cdb9]">LAGAO · FROM OUR GARDEN TO YOURS</p>
             <h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{activeFolder?.name || collection.title}</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{activeFolder?.description || collection.subtitle}</p>
-            {activeFolder && (
-              <button type="button" onClick={resetFolder} className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white">
-                <ArrowLeft className="h-4 w-4" /> All plant folders
-              </button>
-            )}
+            <button type="button" onClick={goBack} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4" /> Back</button>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {isPlantCollection && !activeFolder && (
+        {(isPlantCollection || kind === "seed") && !activeFolder && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">Browse by type</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Find your kind of green.</h2>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{kind === "seed" ? "Choose what you want to grow." : "Find your kind of green."}</h2>
               </div>
               <span className="text-xs text-[#c7cec1]">Choose a folder to explore</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {plantFolders.map((folder) => (
+              {(kind === "seed" ? seedFolders : plantFolders).map((folder) => (
                 <button
                   key={folder.name}
                   type="button"
-                  onClick={() => updateParams({ folder: folder.name, q: null })}
+                  onClick={() => updateParams({ folder: folder.name })}
                   className="group overflow-hidden rounded-2xl border border-[#4a594c] bg-[#2c382f] text-left transition duration-300 hover:-translate-y-1 hover:border-[#9cac91] hover:shadow-[0_18px_40px_rgba(0,0,0,0.22)]"
                 >
                   <div className="relative h-40 overflow-hidden sm:h-44">
@@ -284,7 +274,7 @@ export function Catalog() {
           </div>
         )}
 
-        {(activeFolder || !isPlantCollection) && (
+        {(activeFolder || (!isPlantCollection && kind !== "seed")) && (
           <>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#435144] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -293,11 +283,6 @@ export function Catalog() {
                 <p className="mt-1 text-sm text-[#c7cec1]">{folderProducts.length} {folderProducts.length === 1 ? "product" : "products"}</p>
               </div>
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <div className="relative sm:w-72">
-                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6e7b6e]" />
-                  <input value={search} onChange={(e) => updateParams({ q: e.target.value || null })} placeholder={`Search ${activeFolder?.name.toLowerCase() || collection.title.toLowerCase()}...`} className="w-full rounded-full border border-[#d8ddd3] bg-[#f6f5f1] py-3 pl-10 pr-10 text-sm text-[#263229] outline-none transition placeholder:text-[#899187] focus:border-[#8da17e] focus:ring-2 focus:ring-[#8da17e]/20" />
-                  {search && <button type="button" onClick={() => updateParams({ q: null })} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657264]"><X className="h-4 w-4" /></button>}
-                </div>
                 <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-full border border-[#4a594c] bg-[#2c382f] px-4 py-3 text-sm text-[#f0eee3] outline-none focus:border-[#9cac91]">
                   <option value="newest">Featured</option>
                   <option value="price-low">Price: Low to High</option>
@@ -326,13 +311,25 @@ export function Catalog() {
                   "Try a different name or clear the search to see this folder again."
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  {search && <button type="button" onClick={() => updateParams({ q: null })} className="rounded-full border border-[#82917e] px-5 py-2.5 text-sm font-semibold text-[#e8eddf]">Clear search</button>}
-                  {activeFolder && <button type="button" onClick={resetFolder} className="rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#263229]">Back to plant folders</button>}
-                  {!activeFolder && <Link to="/" className="rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#263229]">Back to home</Link>}
+                  
+                  {activeFolder && <button type="button" onClick={resetFolder} className="rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#263229]">Back to folders</button>}
+                  
                 </div>
               </div>
             )}
           </>
+        )}
+        {!activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
+          <section className="mt-14">
+            <div className="mb-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">A little Lagao edit</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Featured</h2>
+              <p className="mt-1 text-sm text-[#c7cec1]">A few picks worth a closer look.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+              {featuredProducts.map((plant) => <PlantCard key={`featured-${plant.id}`} plant={plant} />)}
+            </div>
+          </section>
         )}
       </section>
     </main>
