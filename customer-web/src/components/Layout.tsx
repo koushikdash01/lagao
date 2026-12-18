@@ -1,5 +1,5 @@
 import { Heart, Search, ShoppingBag, User, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { categories } from "../data/catalog";
 import { useStore } from "../lib/store";
@@ -14,6 +14,35 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, wishlist, plants } = useStore();
+
+  // Keep the homepage position when visitors move into a collection and return.
+  const scrollPositions = useRef<Record<string, number>>({});
+  const activePath = useRef(location.pathname);
+  const latestScrollY = useRef(0);
+
+  useEffect(() => {
+    const saveScrollPosition = () => {
+      latestScrollY.current = window.scrollY;
+      scrollPositions.current[activePath.current] = window.scrollY;
+    };
+
+    window.addEventListener("scroll", saveScrollPosition, { passive: true });
+    return () => window.removeEventListener("scroll", saveScrollPosition);
+  }, []);
+
+  useLayoutEffect(() => {
+    const previousPath = activePath.current;
+    scrollPositions.current[previousPath] = latestScrollY.current;
+    activePath.current = location.pathname;
+
+    if (location.pathname === "/" && previousPath === "/catalog") {
+      const homeScrollY = scrollPositions.current["/"] ?? 0;
+      window.scrollTo({ top: homeScrollY, left: 0, behavior: "instant" });
+      latestScrollY.current = homeScrollY;
+    } else {
+      latestScrollY.current = window.scrollY;
+    }
+  }, [location.pathname]);
 
 
   useEffect(() => {
