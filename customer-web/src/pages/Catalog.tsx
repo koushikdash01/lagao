@@ -207,7 +207,7 @@ export function Catalog() {
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
     if (activeFolder) {
-      if (kind === "plant") { result = result.filter((p) => activeFolder.match(p)); result = [...result, ...(demoProductsByFolder[activeFolder.name] || [])]; }
+      if (kind === "plant") { result = result.filter((p) => (activeFolder as typeof plantFolders[number]).match(p)); }
       else result = result.filter((p) => p.category.toLowerCase() === activeFolder.name.toLowerCase());
     }
     if (sort === "price-low") result = [...result].sort((a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price));
