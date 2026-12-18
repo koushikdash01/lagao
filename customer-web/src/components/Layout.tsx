@@ -10,7 +10,7 @@ export function Layout() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
+  const searchRefs = useRef<Array<HTMLDivElement | null>>([]);
   const navigate = useNavigate();
   const location = useLocation();
   const { cartCount, wishlist, plants } = useStore();
@@ -52,7 +52,7 @@ export function Layout() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+      if (!searchRefs.current.some((element) => element?.contains(event.target as Node))) {
         setShowSuggestions(false);
       }
     };
@@ -107,7 +107,7 @@ export function Layout() {
             <img src="/logo.png" alt="Lagao.shop" className="h-12 w-auto object-contain sm:h-14" />
           </Link>
           {/* Desktop Search Bar */}
-          <div ref={searchRef} className="relative mx-auto hidden w-full max-w-2xl items-center md:flex">
+          <div ref={(element) => { searchRefs.current[0] = element; }} className="relative mx-auto hidden w-full max-w-2xl items-center md:flex">
               <form onSubmit={handleSearchSubmit} className="flex w-full items-center gap-3 rounded-full border border-[#c9d0c5] bg-white px-5 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
                 <Search className="h-5 w-5 text-[#536452]" />
                 <input
@@ -117,11 +117,12 @@ export function Layout() {
                     setShowSuggestions(true);
                   }}
                   onFocus={() => setShowSuggestions(true)}
+                  onKeyDown={(e) => { if (e.key === "Escape") setShowSuggestions(false); }}
                   className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                   placeholder="Search plants, categories..."
                 />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                  <button type="button" onClick={() => { setSearchQuery(""); setShowSuggestions(false); }} className="text-slate-400 hover:text-slate-600 dark:hover:text-white">
                     <X className="h-4 w-4" />
                   </button>
                 )}
@@ -196,7 +197,7 @@ export function Layout() {
         </div>
 
         {/* Mobile Search Bar Row */}
-        <div className="border-t border-black/5 px-4 pb-3 pt-2 dark:border-white/10 md:hidden">
+        <div ref={(element) => { searchRefs.current[1] = element; }} className="border-t border-black/5 px-4 pb-3 pt-2 dark:border-white/10 md:hidden">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center rounded-xl border border-[#c9d0c5] bg-white px-4 py-3 text-[#29372d] shadow-md transition-all focus-within:border-[#71866f] focus-within:ring-2 focus-within:ring-[#71866f]/25">
               <Search className="mr-3 h-5 w-5 shrink-0 text-[#536452]" />
               <input
@@ -206,11 +207,12 @@ export function Layout() {
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
+                onKeyDown={(e) => { if (e.key === "Escape") setShowSuggestions(false); }}
                 className="w-full bg-transparent text-base outline-none placeholder:text-[#788176]"
                 placeholder="Search plants, categories..."
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery("")} className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                <button type="button" onClick={() => { setSearchQuery(""); setShowSuggestions(false); }} className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               )}
