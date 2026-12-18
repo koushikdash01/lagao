@@ -266,7 +266,7 @@ export function Catalog() {
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
     if (isSearchResults) {
-      const terms = searchQuery.split(/\\s+/).filter(Boolean);
+      const terms = searchQuery.split(/\s+/).filter(Boolean);
       result = result.filter((product) => {
         const searchable = `${product.name} ${product.category} ${product.type} ${product.description || ""}`.toLowerCase();
         return terms.every((term) => searchable.includes(term));
