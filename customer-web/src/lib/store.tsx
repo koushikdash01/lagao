@@ -18,6 +18,7 @@ export type SavedAddress = {
 type CartItem = Plant & { quantity: number };
 type StoreState = {
   plants: Plant[];
+  productsReady: boolean;
   categories: string[];
   loadPlants: () => Promise<void>;
   loadCategories: () => Promise<void>;
@@ -97,6 +98,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [plantsState, setPlantsState] = useState<Plant[]>(() =>
     readCache<Plant[]>(PLANTS_CACHE_KEY, defaultPlants.map((plant) => ({ ...plant, sku: plant.sku || `DEMO-${plant.id}` })))
   );
+  const [productsReady, setProductsReady] = useState(false);
   const [categoriesState, setCategoriesState] = useState<string[]>(() =>
     readCache<string[]>(CATEGORIES_CACHE_KEY, defaultCategories)
   );
@@ -149,6 +151,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Keep the cached or local catalogue visible while the API is unavailable.
       console.error("Failed to refresh products from database", e);
+    } finally {
+      setProductsReady(true);
     }
   };
 
@@ -229,6 +233,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<StoreState>(() => ({
     plants: plantsState,
+    productsReady,
     categories: categoriesState,
     loadPlants,
     loadCategories,
@@ -257,7 +262,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     deleteAddress,
     setDefaultAddress,
     selectAddress
-  }), [plantsState, categoriesState, cart, wishlist, addresses, selectedAddressId, selectedAddress]);
+  }), [plantsState, productsReady, categoriesState, cart, wishlist, addresses, selectedAddressId, selectedAddress]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
