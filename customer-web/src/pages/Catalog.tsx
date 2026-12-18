@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
-import { useLayoutEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -158,6 +158,7 @@ export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
     ...Object.values(demoProductsByFolder).flat(),
     ...demoProductsByKind.seed,
     ...demoProductsByKind.compost,
+    makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "photo-1628556270448-4d4e4148e1b1", "A forgiving herb that grows well in a container with regular watering."),
   ];
   return [...new Map(allProducts.map((product) => [product.id, product])).values()];
 }
@@ -214,21 +215,22 @@ const kindLabels: Record<string, { title: string; subtitle: string; image: strin
 
 export function Catalog() {
   const { plants } = useStore();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
   const isSearchResults = searchQuery.length > 0;
   const curatedCollection = (searchParams.get("collection") || "").toLowerCase();
   const isCuratedCollection = curatedCollection === "seasonal" || curatedCollection === "beginner";
+  const selectedCategory = (searchParams.get("category") || "").trim();
   const kind = (searchParams.get("kind") || "plant").toLowerCase();
   const collection = isSearchResults
     ? { title: `Search results for “${searchParams.get("q") || ""}”`, subtitle: "Matching plants, seeds and growing essentials.", image: kindLabels.all.image }
-    : isCuratedCollection ? curatedCollectionLabels[curatedCollection] : (kindLabels[kind] || kindLabels.plant);
+    : selectedCategory
+      ? { title: selectedCategory, subtitle: "Products in this category.", image: kindLabels.all.image }
+      : isCuratedCollection ? curatedCollectionLabels[curatedCollection] : (kindLabels[kind] || kindLabels.plant);
   const isPlantCollection = kind === "plant" || kind === "all";
   const selectedFolder = isCuratedCollection || isSearchResults ? "" : (searchParams.get("folder") || "");
 
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [kind, selectedFolder]);
   const [sort, setSort] = useState("newest");
 
   const updateParams = (updates: Record<string, string | null>) => {
@@ -237,7 +239,7 @@ export function Catalog() {
       if (value) next.set(key, value);
       else next.delete(key);
     });
-    setSearchParams(next, { replace: true });
+    setSearchParams(next);
   };
 
   const activeFolder = isCuratedCollection ? undefined : (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
@@ -246,14 +248,7 @@ export function Catalog() {
       return getCatalogSearchProducts(plants);
     }
     if (isCuratedCollection) {
-      const allProducts = [
-        ...plants,
-        ...Object.values(demoProductsByFolder).flat(),
-        ...demoProductsByKind.seed,
-        ...demoProductsByKind.compost,
-        makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "photo-1628556270448-4d4e4148e1b1", "A forgiving herb that grows well in a container with regular watering."),
-      ];
-      const uniqueProducts = [...new Map(allProducts.map((product) => [product.id, product])).values()];
+      const uniqueProducts = getCatalogSearchProducts(plants);
       return uniqueProducts.filter((product) => {
         if (curatedCollection === "seasonal") {
           return (product.productKind || "plant").toLowerCase() === "compost" || matchesCollectionKeywords(product, seasonalKeywords);
@@ -276,6 +271,9 @@ export function Catalog() {
         return terms.every((term) => searchable.includes(term));
       });
     }
+    if (selectedCategory) {
+      result = result.filter((product) => product.category.toLowerCase() === selectedCategory.toLowerCase());
+    }
     if (activeFolder) {
       if (kind === "plant") { result = result.filter((p) => (activeFolder as typeof plantFolders[number]).match(p)); }
       else result = result.filter((p) => p.category.toLowerCase() === activeFolder.name.toLowerCase());
@@ -284,7 +282,7 @@ export function Catalog() {
     if (sort === "price-high") result = [...result].sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
     if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [collectionProducts, kind, activeFolder, sort, isSearchResults, searchQuery]);
+  }, [collectionProducts, kind, activeFolder, sort, isSearchResults, searchQuery, selectedCategory]);
   const featuredProductIds: Record<string, string[]> = { plant: ["demo-hibiscus", "demo-lemon", "demo-monstera", "demo-snake"], seed: ["demo-seed-tomato", "demo-seed-marigold", "demo-seed-coriander"] };
   const featuredProducts = collectionProducts.filter((p) => featuredProductIds[kind]?.includes(p.id));
   const folderCounts = useMemo(() => {
@@ -294,7 +292,21 @@ export function Catalog() {
     return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
   }, [plants, kind, collectionProducts]);
   const resetFolder = () => updateParams({ folder: null });
-  const goBack = () => { if (selectedFolder) resetFolder(); else if (window.history.length > 1) window.history.back(); else window.location.assign("/"); };
+  const goBack = () => {
+    if (selectedFolder) {
+      resetFolder();
+      return;
+    }
+    if (selectedCategory) {
+      updateParams({ category: null });
+      return;
+    }
+    if (isSearchResults) {
+      navigate("/catalog");
+      return;
+    }
+    navigate("/");
+  };
   return (
     <main className="min-h-screen bg-[#263229] pb-20 text-[#f0eee3]">
       <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-7 sm:px-8 lg:px-12 lg:pt-10">
