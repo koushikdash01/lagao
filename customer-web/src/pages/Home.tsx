@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, Leaf, ShieldCheck, PackageCheck, BookOpen,
-  ChevronLeft, ChevronRight,
+  ArrowRight, Leaf, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PlantCard } from "../components/ui";
@@ -216,22 +215,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* 6. Why Lagao */}
-      <section className="py-8 lg:py-10">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">Why Lagao</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Good growing starts with honest choices.</h2>
-            <p className="mt-3 text-sm leading-6 text-[#c7cec1]">Know what you're buying, where it comes from and what it needs to grow.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <TrustPoint icon={<ShieldCheck className="h-5 w-5" />} title="Clear product details" text="Straightforward descriptions, prices and useful growing information." />
-            <TrustPoint icon={<Leaf className="h-5 w-5" />} title="Honest sourcing" text="We distinguish what comes from our garden from what we source." />
-            <TrustPoint icon={<BookOpen className="h-5 w-5" />} title="Practical guidance" text="Useful information to help you care for what you bring home." />
-            <TrustPoint icon={<PackageCheck className="h-5 w-5" />} title="Clear delivery" text="Delivery details should be clear before you place an order." />
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
@@ -283,15 +266,5 @@ function ProductSection({
         )}
       </div>
     </section>
-  );
-}
-
-function TrustPoint({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <div className="rounded-2xl border border-[#465548] bg-[#29372d] p-5">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#405344] text-[#d7e2cf]">{icon}</span>
-      <h3 className="mt-4 text-base font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-[#b9c4b4]">{text}</p>
-    </div>
   );
 }
