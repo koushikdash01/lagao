@@ -102,6 +102,49 @@ const demoProductsByFolder: Record<string, Plant[]> = {
   ],
 };
 
+
+const makeDemoCollectionItem = (
+  id: string,
+  name: string,
+  category: string,
+  price: number,
+  kind: "seed" | "compost",
+  image: string,
+  description: string,
+  unitLabel: string,
+): Plant => ({
+  id: `demo-${kind}-${id}`,
+  name,
+  category,
+  price,
+  rating: 4.8,
+  stock: 20,
+  type: "Outdoor",
+  sunlight: "",
+  image: `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
+  description,
+  productKind: kind,
+  sku: `DEMO-${kind.toUpperCase()}-${id.toUpperCase()}`,
+  unitLabel,
+});
+
+const demoProductsByKind: Record<string, Plant[]> = {
+  seed: [
+    makeDemoCollectionItem("tomato", "Desi Tomato Seeds", "Vegetable Seeds", 35, "seed", "photo-1592841200221-a6898f307baa", "A kitchen-garden favourite for sunny pots and raised beds.", "1 packet"),
+    makeDemoCollectionItem("green-chilli", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "photo-1563565375-f3fdfdbefa83", "A productive chilli variety for a warm, sunny growing space.", "1 packet"),
+    makeDemoCollectionItem("spinach", "Spinach Seeds", "Leafy Vegetable Seeds", 35, "seed", "photo-1576045057995-568f588f82fb", "Fast-growing leafy greens for regular home harvests.", "1 packet"),
+    makeDemoCollectionItem("coriander", "Coriander Seeds", "Herb Seeds", 30, "seed", "photo-1601493700631-2b16ec4b4716", "A useful kitchen herb that grows well in pots and garden beds.", "1 packet"),
+    makeDemoCollectionItem("marigold", "Marigold Seeds", "Flower Seeds", 30, "seed", "photo-1508610048659-a06b669e3321", "Bright flowering plants for borders, pots and seasonal colour.", "1 packet"),
+  ],
+  compost: [
+    makeDemoCollectionItem("vermicompost", "Vermicompost", "Organic Compost", 49, "compost", "photo-1589923188900-85dae523342b", "Nutrient-rich organic matter for improving soil structure and plant growth.", "1 kg"),
+    makeDemoCollectionItem("cow-dung", "Cow Dung Compost", "Organic Compost", 39, "compost", "photo-1416879595882-3373a0480b5b", "Well-decomposed organic manure for garden beds and containers.", "1 kg"),
+    makeDemoCollectionItem("potting-mix", "All-purpose Potting Mix", "Growing Medium", 69, "compost", "photo-1585320806297-9794b3e4eeae", "A ready-to-use growing medium for everyday container gardening.", "1 kg"),
+    makeDemoCollectionItem("leaf-compost", "Leaf Compost", "Organic Compost", 45, "compost", "photo-1599685315640-6ec3f3a5a4f7", "Composted leaves that add organic matter and improve soil texture.", "1 kg"),
+    makeDemoCollectionItem("soil-conditioner", "Organic Soil Conditioner", "Soil Improver", 59, "compost", "photo-1466692476868-aef1dfb1e735", "An organic soil amendment for preparing pots and garden beds.", "1 kg"),
+  ],
+};
+
 const kindLabels: Record<string, { title: string; subtitle: string; image: string }> = {
   all: {
     title: "The Lagao collection",
@@ -151,6 +194,9 @@ export function Catalog() {
   const activeFolder = plantFolders.find((folder) => folder.name === selectedFolder);
   const folderProducts = useMemo(() => {
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
+    if (kind === "seed" || kind === "compost") {
+      result = [...result, ...(demoProductsByKind[kind] || [])];
+    }
     if (activeFolder) {
       result = result.filter(activeFolder.match);
       const demos = demoProductsByFolder[activeFolder.name] || [];
@@ -262,7 +308,7 @@ export function Catalog() {
                 {folderProducts.map((plant) => (
                   <div key={plant.id} className="relative">
                     <PlantCard plant={plant} />
-                    {plant.sku?.startsWith("DEMO-FOLDER-") && (
+                    {plant.sku?.startsWith("DEMO-FOLDER-") || plant.sku?.startsWith("DEMO-SEED-") || plant.sku?.startsWith("DEMO-COMPOST-") ? (
                       <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>
                     )}
                   </div>
