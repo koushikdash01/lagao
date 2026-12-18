@@ -172,15 +172,22 @@ export function Home() {
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Shop by category.</h2>
           <p className="mt-3 text-sm leading-6 text-[#c7cec1]">Go straight to the collection you're looking for.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3">
           {heroSlides.map((category) => (
-            <Link key={category.kind} to={`/catalog?kind=${category.kind}`} className="group flex items-center justify-between rounded-2xl border border-[#4a594c] bg-[#2c382f] p-6 transition hover:border-[#9cac91] hover:bg-[#344237]">
-              <div>
-                <h3 className="text-2xl font-semibold">{category.name}</h3>
-                <p className="mt-1 text-sm text-[#c7cec1]">{category.detail}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#d5dfca]">Browse {category.name} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+            <Link key={category.kind} to={`/catalog?kind=${category.kind}`} className="group overflow-hidden rounded-2xl border border-[#4a594c] bg-[#2c382f] transition hover:-translate-y-1 hover:border-[#9cac91] hover:shadow-[0_18px_40px_rgba(0,0,0,0.2)]">
+              <div className="relative h-40 overflow-hidden sm:h-44">
+                <img src={category.image} alt={`${category.name} collection preview`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17251b]/55 to-transparent" />
+                <span className="absolute bottom-3 left-4 rounded-full bg-[#17251b]/75 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">Demo photo</span>
               </div>
-              <span className="ml-4 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Leaf className="h-5 w-5" /></span>
+              <div className="flex min-h-[148px] items-center justify-between gap-4 p-5 sm:p-6">
+                <div>
+                  <h3 className="text-2xl font-semibold">{category.name}</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#c7cec1]">{category.detail}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#d5dfca]">Browse {category.name} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                </div>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Leaf className="h-5 w-5" /></span>
+              </div>
             </Link>
           ))}
         </div>
@@ -189,11 +196,14 @@ export function Home() {
       {/* 5. From our garden */}
       <section className="border-y border-[#435144] bg-[#202d24] py-8 lg:py-10">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-12">
-          <div className="flex min-h-[300px] flex-col justify-between rounded-[1.5rem] border border-dashed border-[#687665] bg-[#29372d] p-7 sm:p-9">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#c2cfb8]"><Leaf className="h-4 w-4" /> From our garden</div>
-            <div>
-              <p className="text-sm leading-6 text-[#c7cec1]">Garden photographs and growing updates will live here — the plants we're raising, the work behind the nursery and what each season brings.</p>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#aab5a4]">Real garden updates · Bankura, West Bengal</p>
+          <div className="group relative min-h-[320px] overflow-hidden rounded-[1.5rem] bg-[#29372d] shadow-[0_18px_45px_rgba(0,0,0,0.18)] sm:min-h-[360px]">
+            <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=90&w=1400&auto=format&fit=crop" alt="A gardener tending a lush growing space" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#142018]/90 via-[#142018]/20 to-[#142018]/15" />
+            <div className="absolute left-6 top-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-white"><Leaf className="h-4 w-4" /> From our garden</div>
+            <span className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/25 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">Demo photo</span>
+            <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
+              <p className="max-w-lg text-sm leading-6 text-white/90">A glimpse of the growing, tending and everyday work behind a small nursery. Our own garden photographs will replace this illustrative image.</p>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">Illustrative garden image · Bankura, West Bengal</p>
             </div>
           </div>
           <div className="max-w-2xl lg:pl-8">
