@@ -246,7 +246,7 @@ function ProductSection({
   compactTop?: boolean;
 }) {
   return (
-    <section className={`bg-[#2c382f] ${compactTop ? "pt-8 pb-8 lg:pt-10 lg:pb-10" : "py-8 lg:py-10"}`}>
+    <section className={`bg-[#2c382f] ${compactTop ? "pt-10 pb-8 lg:pt-12 lg:pb-10" : "py-8 lg:py-10"}`}>
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
