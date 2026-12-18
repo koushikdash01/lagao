@@ -127,7 +127,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const res = await apiRequest<{ data: any[] }>("/storefront/plants?limit=100");
       if (res.data && res.data.length > 0) {
         const mapped: Plant[] = res.data.map(p => ({
-          id: p.id,
+          id: String(p.id),
           name: p.name,
           category: p.category_name || "Other Greens",
           price: Number(p.price),
