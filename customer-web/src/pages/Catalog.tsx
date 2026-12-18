@@ -152,6 +152,33 @@ const demoProductsByKind: Record<string, Plant[]> = {
   ],
 };
 
+const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
+  seasonal: {
+    title: "In season, right now.",
+    subtitle: "A collection of plants, seeds and growing essentials suited to the current season in West Bengal.",
+    image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=90&w=2000&auto=format&fit=crop",
+  },
+  beginner: {
+    title: "Easy for beginners.",
+    subtitle: "Approachable plants and seeds for your first windowsill, balcony or garden bed.",
+    image: "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=90&w=2000&auto=format&fit=crop",
+  },
+};
+
+const seasonalKeywords = [
+  "pea", "coriander", "dhaniya", "spinach", "palak", "radish", "mooli", "carrot",
+  "beetroot", "cabbage", "cauliflower", "tomato", "fenugreek", "methi", "mustard",
+  "marigold", "petunia", "calendula", "chrysanthemum", "lettuce", "broccoli",
+];
+const beginnerKeywords = [
+  "chilli", "chili", "snake plant", "basil", "tulsi", "mint", "pudina",
+  "aloe", "money plant", "pothos", "spinach", "radish", "coriander",
+];
+const matchesCollectionKeywords = (product: Plant, keywords: string[]) => {
+  const searchable = ` ${product.name} ${product.category} `.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  return keywords.some((keyword) => searchable.includes(` ${keyword} `));
+};
+
 const kindLabels: Record<string, { title: string; subtitle: string; image: string }> = {
   all: {
     title: "The Lagao collection",
@@ -178,10 +205,12 @@ const kindLabels: Record<string, { title: string; subtitle: string; image: strin
 export function Catalog() {
   const { plants } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  const curatedCollection = (searchParams.get("collection") || "").toLowerCase();
+  const isCuratedCollection = curatedCollection === "seasonal" || curatedCollection === "beginner";
   const kind = (searchParams.get("kind") || "plant").toLowerCase();
-  const collection = kindLabels[kind] || kindLabels.plant;
+  const collection = isCuratedCollection ? curatedCollectionLabels[curatedCollection] : (kindLabels[kind] || kindLabels.plant);
   const isPlantCollection = kind === "plant" || kind === "all";
-  const selectedFolder = searchParams.get("folder") || "";
+  const selectedFolder = isCuratedCollection ? "" : (searchParams.get("folder") || "");
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -197,13 +226,30 @@ export function Catalog() {
     setSearchParams(next, { replace: true });
   };
 
-  const activeFolder = (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
+  const activeFolder = isCuratedCollection ? undefined : (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
   const collectionProducts = useMemo(() => {
+    if (isCuratedCollection) {
+      const allProducts = [
+        ...plants,
+        ...Object.values(demoProductsByFolder).flat(),
+        ...demoProductsByKind.seed,
+        ...demoProductsByKind.compost,
+        makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "photo-1628556270448-4d4e4148e1b1", "A forgiving herb that grows well in a container with regular watering."),
+      ];
+      const uniqueProducts = [...new Map(allProducts.map((product) => [product.id, product])).values()];
+      return uniqueProducts.filter((product) => {
+        if (curatedCollection === "seasonal") {
+          return (product.productKind || "plant").toLowerCase() === "compost" || matchesCollectionKeywords(product, seasonalKeywords);
+        }
+        return ["plant", "seed"].includes((product.productKind || "plant").toLowerCase()) && matchesCollectionKeywords(product, beginnerKeywords);
+      });
+    }
+
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
     if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
     if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat()];
     return result;
-  }, [plants, kind]);
+  }, [plants, kind, isCuratedCollection, curatedCollection]);
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
     if (activeFolder) {
@@ -241,7 +287,7 @@ export function Catalog() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {(isPlantCollection || kind === "seed") && !activeFolder && (
+        {!isCuratedCollection && (isPlantCollection || kind === "seed") && !activeFolder && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -277,7 +323,7 @@ export function Catalog() {
           </div>
         )}
 
-        {(activeFolder || (!isPlantCollection && kind !== "seed")) && (
+        {(isCuratedCollection || activeFolder || (!isPlantCollection && kind !== "seed")) && (
           <>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#435144] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -322,7 +368,7 @@ export function Catalog() {
             )}
           </>
         )}
-        {!activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
+        {!isCuratedCollection && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
           <section className="mt-14">
             <div className="mb-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">A little Lagao edit</p>
