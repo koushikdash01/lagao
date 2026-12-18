@@ -14,6 +14,7 @@ export type Plant = {
   productKind?: string;
   sku?: string;
   unitLabel?: string;
+  galleryImages?: string[];
 };
 
 export const categories = ["Indoor Plants", "Outdoor Plants", "Flowering Plants", "Succulents", "Air Purifying Plants", "Pots & Accessories"];
