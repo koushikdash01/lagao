@@ -291,7 +291,11 @@ export function Catalog() {
     }
     return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
   }, [plants, kind, collectionProducts]);
-  const resetFolder = () => updateParams({ folder: null });
+  const resetFolder = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("folder");
+    setSearchParams(next, { replace: true });
+  };
   const goBack = () => {
     if (selectedFolder) {
       resetFolder();
@@ -323,7 +327,7 @@ export function Catalog() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {!isCuratedCollection && !isSearchResults && (isPlantCollection || kind === "seed") && !activeFolder && (
+        {!isCuratedCollection && !isSearchResults && !selectedCategory && (isPlantCollection || kind === "seed") && !activeFolder && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -359,7 +363,7 @@ export function Catalog() {
           </div>
         )}
 
-        {(isCuratedCollection || isSearchResults || activeFolder || (!isPlantCollection && kind !== "seed")) && (
+        {(isCuratedCollection || isSearchResults || selectedCategory || activeFolder || (!isPlantCollection && kind !== "seed")) && (
           <>
             <div className="mb-6 flex flex-col gap-4 border-b border-[#435144] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -404,7 +408,7 @@ export function Catalog() {
             )}
           </>
         )}
-        {!isCuratedCollection && !isSearchResults && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
+        {!isCuratedCollection && !isSearchResults && !selectedCategory && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
           <section className="mt-14">
             <div className="mb-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">A little Lagao edit</p>
