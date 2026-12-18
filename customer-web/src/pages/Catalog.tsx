@@ -291,22 +291,14 @@ export function Catalog() {
     }
     return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
   }, [plants, kind, collectionProducts]);
-  const resetFolder = () => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("folder");
-    setSearchParams(next, { replace: true });
-  };
+  const resetFolder = () => navigate(-1);
   const goBack = () => {
     if (selectedFolder) {
       resetFolder();
       return;
     }
-    if (selectedCategory) {
-      updateParams({ category: null });
-      return;
-    }
-    if (isSearchResults) {
-      navigate("/catalog");
+    if (selectedCategory || isSearchResults) {
+      navigate(-1);
       return;
     }
     navigate("/");
