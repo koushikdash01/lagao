@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { plants as defaultPlants, type Plant } from "../data/catalog";
+import { plants as defaultPlants, categories as defaultCategories, type Plant } from "../data/catalog";
 import { apiRequest } from "./api";
 
 export type SavedAddress = {
@@ -41,6 +41,29 @@ type StoreState = {
 };
 
 
+
+const PLANTS_CACHE_KEY = "lagao_storefront_plants_v1";
+const CATEGORIES_CACHE_KEY = "lagao_storefront_categories_v1";
+
+function readCache<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeCache<T>(key: string, value: T) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be unavailable or full; the live catalogue still works.
+  }
+}
+
 const StoreContext = createContext<StoreState | null>(null);
 
 const defaultAddresses: SavedAddress[] = [
@@ -71,8 +94,12 @@ const defaultAddresses: SavedAddress[] = [
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [plantsState, setPlantsState] = useState<Plant[]>([]);
-  const [categoriesState, setCategoriesState] = useState<string[]>([]);
+  const [plantsState, setPlantsState] = useState<Plant[]>(() =>
+    readCache<Plant[]>(PLANTS_CACHE_KEY, defaultPlants.map((plant) => ({ ...plant, sku: plant.sku || `DEMO-${plant.id}` })))
+  );
+  const [categoriesState, setCategoriesState] = useState<string[]>(() =>
+    readCache<string[]>(CATEGORIES_CACHE_KEY, defaultCategories)
+  );
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Plant[]>([]);
   const [addresses, setAddresses] = useState<SavedAddress[]>(() => {
@@ -117,22 +144,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           unitLabel: p.unit_label || "piece"
         }));
         setPlantsState(mapped);
-      } else {
-        setPlantsState([]);
+        writeCache(PLANTS_CACHE_KEY, mapped);
       }
     } catch (e) {
-      console.error("Failed to load products from database", e);
-      setPlantsState([]);
+      // Keep the cached or local catalogue visible while the API is unavailable.
+      console.error("Failed to refresh products from database", e);
     }
   };
 
   const loadCategories = async () => {
     try {
       const res = await apiRequest<{ data: any[] }>("/storefront/categories");
-      setCategoriesState((res.data || []).map((c) => c.name).filter(Boolean));
+      const mapped = (res.data || []).map((c) => c.name).filter(Boolean);
+      if (mapped.length > 0) {
+        setCategoriesState(mapped);
+        writeCache(CATEGORIES_CACHE_KEY, mapped);
+      }
     } catch (e) {
-      console.error("Failed to load categories from database", e);
-      setCategoriesState([]);
+      // Keep cached or built-in categories available without blocking the page.
+      console.error("Failed to refresh categories from database", e);
     }
   };
 
