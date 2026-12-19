@@ -50,25 +50,25 @@ const seedFolders = [
 const demoPhoto = (name: string, category: string) => {
   const key = `${name} ${category}`.toLowerCase();
   const photos: Array<[RegExp, string]> = [
-    [/spinach|palak/, "https://cdn.dotpe.in/longtail/store-items/5404012/UINbV8YS.jpeg"],
-    [/coriander|dhaniya/, "https://tiimg.tistatic.com/fp/1/008/089/good-fragrance-healthy-natural-rich-taste-green-fresh-coriander-leaves-104.jpg"],
-    [/mint|pudina/, "https://images.squarespace-cdn.com/content/v1/5cb6e3827eb88c314f4a869c/1587883455749-X57WMVPSWF7RL7WUGN36/DSC01043.jpg?format=2500w"],
-    [/chilli|chili/, "https://vizaggrocers.com/2103-large_default/greenchilli-paccimirci-hareemirch.jpg"],
+    [/spinach|palak/, "https://www.osborneseed.com/cdn/shop/files/Spinach_Income_600_X_600_DPI_96_01308f5d-2d67-4bac-b76f-8f4bf7213783.jpg?v=1732555018"],
+    [/coriander|dhaniya/, "https://images.unsplash.com/photo-1723810330043-dd05647294cb?auto=format&fit=crop&w=900&q=85"],
+    [/mint|pudina/, "https://images.unsplash.com/photo-1668550243782-08997e258387?auto=format&fit=crop&w=900&q=85"],
+    [/chilli|chili/, "https://utkarshagro.com/cdn/shop/files/WhatsAppImage2025-01-17at13.20.33.jpg?v=1765451355&width=533"],
     [/tomato/, "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=900&q=85"],
-    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "https://dyimg77.exportersindia.com/product_images/bc-full/2026/2/15768236/organic-vermicompost-fertilizer-1772100159-8601452.jpg"],
-    [/snake plant|sansevieria/, "https://zielonyogrodek.pl/i/2025/06/17/114352-91b7-1600x0_sansewieria.jpg"],
+    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "https://pushtiorganics.com/cdn/shop/files/Vermicompost.jpg?v=1709291231"],
+    [/snake plant|sansevieria/, "https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?auto=format&fit=crop&w=900&q=85"],
     [/peace lily/, "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290"],
-    [/jade|aloe|echeveria|haworthia|succulent/, "https://plantify.co.za/cdn/shop/products/aloevera1200x1200.jpg?v=1620828484"],
-    [/monstera|syngonium|croton|ornamental|rubber plant/, "https://assets.danubehome.com/media/dh-seller/p/290103600316/290103600316-sp-22-04-26-1.jpg"],
+    [/jade|aloe|echeveria|haworthia|succulent/, "https://images.unsplash.com/photo-1569745358610-b01866003860?auto=format&fit=crop&w=900&q=85"],
+    [/monstera|syngonium|croton|ornamental|rubber plant/, "https://www.jiomart.com/images/product/original/rvrsnr34au/sansar-organics-money-plant-potting-soil-powerful-organic-mixture-for-healthy-overall-growth-of-money-plants-1800-gm-product-images-orvrsnr34au-p609941844-2-202409111129.png?im=Resize%3D%28420%2C420%29"],
     [/areca|palm/, "https://images.unsplash.com/photo-1604762524889-3e2fcc145683?auto=format&fit=crop&w=900&q=85"],
     [/jasmine|mogra/, "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp"],
     [/hibiscus|ixora|marigold|bougainvillea|flower|calendula/, "https://pixahive.com/wp-content/uploads/2020/09/Close-up-of-a-Marigold-Flower-69558-pixahive-1024x768.jpg"],
     [/lemon|citrus/, "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=85"],
     [/guava/, "https://cdn.mafrservices.com/pim-content/KEN/media/product/1395/1776787200/1395_main.jpg"],
-    [/pea/, "https://c.cdnmp.net/592978066/p/l/6/talbot-30-gr-seminte-mazare-de-gradina-timpurie-randament-ridicat~54346.jpg"],
-    [/radish/, "https://product.hstatic.net/200000490797/product/c-cai-001-03_35d0a720672e4f89bf8869db4edacced_1024x1024.jpg"],
-    [/carrot/, "https://images.rawpixel.com/image_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAxL3Jhd3BpeGVsb2ZmaWNlNV9waG90b19vZl9hX2ZyZXNoX3NpbmdsZV9faGVpcmxvb21fY2Fycm90X2lzb2xhdF81YWQxODljZS01NmQ2LTQzZDYtYmRkMS0wNjVhNDdjYThjODRfMS5qcGc.jpg"],
-    [/basil/, "https://ferriseeds.com/cdn/shop/files/basil-3532424_1280_cb440eed-92ac-44fd-a4d7-7a5e8b1ef244.jpg?v=1746644958&width=1024"],
+    [/pea/, "https://img.feedstrategy.com/files/base/wattglobalmedia/all/image/2019/11/fs.green-pea-seed.png?auto=format%2Ccompress&h=630&q=70&w=1200"],
+    [/radish/, "https://www.gardensonline.com.au/Uploads/Plant/2030/Raphanus-Sativus-6a.jpg"],
+    [/carrot/, "https://assets-a2.kompasiana.com/items/album/2024/09/09/-66de70ca34777c162d578be3.jpg?t=o&v=500"],
+    [/basil/, "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A420%2Ccw%3A1080%2Cch%3A1080%2Cq%3A80%2Cw%3A1080/bd6YuKvqhYAs7SLnnomEjf.jpg"],
   ];
   return photos.find(([pattern]) => pattern.test(key))?.[1] ?? "";
 };
