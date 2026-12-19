@@ -33,10 +33,16 @@ const heroSlides = [
 ];
 
 
-const fillWithDemo = (live: Plant[], demo: Plant[]) => [
-  ...live.slice(0, 4),
-  ...demo.slice(0, Math.max(0, 8 - live.length)),
-];
+const fillWithDemo = (live: Plant[], demo: Plant[]) => {
+  const combined = [...live.slice(0, 8), ...demo];
+  const seen = new Set<string>();
+  return combined.filter((product) => {
+    const key = `${getKind(product)}|${product.category.trim().toLowerCase()}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 8);
+};
 
 const winterKeywords = [
   "pea", "coriander", "dhaniya", "spinach", "palak", "radish", "mooli", "carrot",
