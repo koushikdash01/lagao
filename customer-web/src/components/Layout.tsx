@@ -35,6 +35,8 @@ export function Layout() {
   }, []);
 
   useLayoutEffect(() => {
+    // Capture the outgoing entry synchronously before changing the active key.
+    scrollPositions.current[activeLocationKey.current] = window.scrollY;
     activeLocationKey.current = location.key;
     const nextScrollY = navigationType === "POP"
       ? scrollPositions.current[location.key] ?? 0
