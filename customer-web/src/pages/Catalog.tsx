@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 import { PlantCard } from "../components/ui";
@@ -219,6 +219,7 @@ const kindLabels: Record<string, { title: string; subtitle: string; image: strin
 export function Catalog() {
   const { plants } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
   const isSearchResults = searchQuery.length > 0;
@@ -306,6 +307,10 @@ export function Catalog() {
     }
     if (isSearchResults) {
       navigate("/catalog");
+      return;
+    }
+    if (location.key !== "default") {
+      navigate(-1);
       return;
     }
     navigate("/");
