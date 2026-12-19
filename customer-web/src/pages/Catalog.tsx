@@ -475,7 +475,7 @@ function ProductRail({ title, subtitle, products, viewAllTo }: { title: string; 
     if (!rail) return;
     rail.scrollBy({ left: direction === "left" ? -rail.clientWidth * 0.85 : rail.clientWidth * 0.85, behavior: "smooth" });
   };
-  const arrowClass = "absolute top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
+  const arrowClass = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
   return (
     <section className="min-w-0">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
