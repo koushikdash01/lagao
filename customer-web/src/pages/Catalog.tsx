@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Sprout } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
@@ -65,7 +65,7 @@ const makeDemoPlant = (
   stock: 20,
   type,
   sunlight,
-  image: `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
+  image: image.startsWith("https://") ? image : `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
   description,
   productKind: "plant",
   sku: `DEMO-FOLDER-${id.toUpperCase()}`,
@@ -331,7 +331,7 @@ export function Catalog() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {!isCuratedCollection && !isSearchResults && !selectedCategory && (isPlantCollection || kind === "seed") && !activeFolder && (
+        {!isCuratedCollection && !isSearchResults && !selectedCategory && !activeFolder && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -341,7 +341,7 @@ export function Catalog() {
               <span className="text-xs text-[#c7cec1]">Choose a folder to explore</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {(kind === "seed" ? seedFolders : plantFolders).map((folder) => (
+              {(kind === "seed" ? seedFolders : kind === "plant" ? plantFolders : []).map((folder) => (
                 <button
                   key={folder.name}
                   type="button"
