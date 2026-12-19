@@ -64,7 +64,7 @@ const demoPhoto = (name: string, category: string) => {
     [/jasmine|mogra/, "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp"],
     [/hibiscus|ixora|marigold|bougainvillea|flower|calendula/, "https://pixahive.com/wp-content/uploads/2020/09/Close-up-of-a-Marigold-Flower-69558-pixahive-1024x768.jpg"],
     [/lemon|citrus/, "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=85"],
-    [/guava|fruit/, "https://cdn.auchan.fr/media/A0219870327000035108PRIMARY_2048x2048/B2CD/"],
+    [/guava/, "https://cdn.mafrservices.com/pim-content/KEN/media/product/1395/1776787200/1395_main.jpg"],
     [/pea/, "https://c.cdnmp.net/592978066/p/l/6/talbot-30-gr-seminte-mazare-de-gradina-timpurie-randament-ridicat~54346.jpg"],
     [/radish/, "https://product.hstatic.net/200000490797/product/c-cai-001-03_35d0a720672e4f89bf8869db4edacced_1024x1024.jpg"],
     [/carrot/, "https://images.rawpixel.com/image_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAxL3Jhd3BpeGVsb2ZmaWNlNV9waG90b19vZl9hX2ZyZXNoX3NpbmdsZV9faGVpcmxvb21fY2Fycm90X2lzb2xhdF81YWQxODljZS01NmQ2LTQzZDYtYmRkMS0wNjVhNDdjYThjODRfMS5qcGc.jpg"],
@@ -91,7 +91,7 @@ const makeDemoPlant = (
   stock: 20,
   type,
   sunlight,
-  image: demoPhoto(name, category),
+  image: image.startsWith("http") ? image : demoPhoto(name, category),
   description,
   productKind: "plant",
   sku: `DEMO-FOLDER-${id.toUpperCase()}`,
@@ -160,7 +160,7 @@ const makeDemoCollectionItem = (
   stock: 20,
   type: "Outdoor",
   sunlight: "",
-  image: demoPhoto(name, category),
+  image: image.startsWith("http") ? image : demoPhoto(name, category),
   description,
   productKind: kind,
   sku: `DEMO-${kind.toUpperCase()}-${id.toUpperCase()}`,
@@ -186,6 +186,16 @@ const demoProductsByKind: Record<string, Plant[]> = {
   ],
 };
 
+const uniqueProducts = (items: Plant[]) => {
+  const seen = new Set<string>();
+  return items.filter((product) => {
+    const key = `${product.productKind || "plant"}|${product.category.trim().toLowerCase()}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
   const allProducts = [
     ...plants,
@@ -194,9 +204,9 @@ export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
     ...demoProductsByKind.compost,
     ...seasonalDemoProducts,
     ...beginnerDemoProducts,
-    makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "photo-1628556270448-4d4e4148e1b1", "A forgiving herb that grows well in a container with regular watering."),
+    makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "https://images.unsplash.com/photo-1668550243782-08997e258387?auto=format&fit=crop&w=900&q=85", "A forgiving herb that grows well in a container with regular watering."),
   ];
-  return [...new Map(allProducts.map((product) => [product.id, product])).values()];
+  return uniqueProducts(allProducts);
 }
 
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
@@ -296,8 +306,9 @@ export function Catalog() {
 
     let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
     if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
-    if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat()];
-    return result;
+    if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat(), ...seasonalDemoProducts.filter((p) => p.productKind === "plant"), ...beginnerDemoProducts.filter((p) => p.productKind === "plant")];
+    if (kind === "seed") result = [...result, ...seasonalDemoProducts.filter((p) => p.productKind === "seed"), ...beginnerDemoProducts.filter((p) => p.productKind === "seed")];
+    return uniqueProducts(result);
   }, [plants, kind, isCuratedCollection, curatedCollection, isSearchResults]);
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
@@ -324,7 +335,7 @@ export function Catalog() {
     if (kind === "seed") {
       return Object.fromEntries(seedFolders.map((folder) => [folder.name, collectionProducts.filter((p) => p.category.toLowerCase() === folder.name.toLowerCase()).length]));
     }
-    return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
+    return Object.fromEntries(plantFolders.map((folder) => [folder.name, collectionProducts.filter((p) => folder.match(p)).length]));
   }, [plants, kind, collectionProducts]);
   const resetFolder = () => updateParams({ folder: null });
   const goBack = () => {
