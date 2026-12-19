@@ -42,9 +42,9 @@ const plantFolders = [
 
 const seedFolders = [
   { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=900&q=85" },
-  { name: "Flower Seeds", description: "Bring colour to balconies and gardens.", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=85&w=1000&auto=format&fit=crop" },
-  { name: "Herb Seeds", description: "Start a useful kitchen herb garden.", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=85&w=1000&auto=format&fit=crop" },
-  { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=85&w=1000&auto=format&fit=crop" },
+  { name: "Flower Seeds", description: "Bring colour to balconies and gardens.", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=1000&q=85" },
+  { name: "Herb Seeds", description: "Start a useful kitchen herb garden.", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=1000&q=85" },
+  { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=1000&q=85" },
 ];
 
 const demoPhoto = (name: string, category: string) => {
@@ -96,7 +96,7 @@ const makeDemoPlant = (
 
 const demoProductsByFolder: Record<string, Plant[]> = {
   "Flowering Plants": [
-    makeDemoPlant("hibiscus", "Red Hibiscus", "Flowering Plants", 129, "Outdoor", "Full sun", "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/68690eba35902368817a6629/1percent20-55-.jpg", "A tropical flowering shrub with bold blooms for a sunny garden."),
+    makeDemoPlant("hibiscus", "Red Hibiscus", "Flowering Plants", 129, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=1000&q=85", "A tropical flowering shrub with bold blooms for a sunny garden."),
     makeDemoPlant("marigold", "Marigold Plant", "Flowering Plants", 49, "Outdoor", "Full sun", "photo-1508610048659-a06b669e3321", "A cheerful seasonal bloomer for pots, borders and balconies."),
     makeDemoPlant("jasmine", "Mogra Jasmine", "Flowering Plants", 149, "Outdoor", "Morning sun", "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp", "Fragrant white flowers and compact growth for a bright outdoor corner."),
     makeDemoPlant("bougainvillea", "Bougainvillea", "Flowering Plants", 179, "Outdoor", "Full sun", "photo-1497250681960-ef046c08a56e", "A sun-loving climber with vivid colour and a naturally spreading habit."),
@@ -105,34 +105,34 @@ const demoProductsByFolder: Record<string, Plant[]> = {
   ],
   "Fruiting Plants": [
     makeDemoPlant("lemon", "Kagzi Lemon", "Fruiting Plants", 249, "Outdoor", "Full sun", "photo-1591857177580-dc82b9ac4e1e", "A compact citrus plant suited to a sunny terrace or courtyard."),
-    makeDemoPlant("guava", "Thai Guava Sapling", "Fruiting Plants", 299, "Outdoor", "Full sun", "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/69a57f49f5079bc2e85595c4/webp/60-1--480x480.png", "A young guava plant for a garden bed or a large outdoor container."),
+    makeDemoPlant("guava", "Thai Guava Sapling", "Fruiting Plants", 299, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=1000&q=85", "A young guava plant for a garden bed or a large outdoor container."),
     makeDemoPlant("chilli", "Green Chilli Plant", "Fruiting Plants", 59, "Outdoor", "Full sun", "https://cf-img-a-in.tosshub.com/sites/visualstory/wp/2025/08/cropped-WhatsApp-Image-2025-08-12-at-64913-PMITG-1755004771783.jpeg?size=%2A%3A900", "A productive kitchen-garden plant for a sunny pot or grow bag."),
     makeDemoPlant("tomato", "Cherry Tomato Plant", "Fruiting Plants", 79, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1660663898041-6caa8907596b?auto=format&fit=crop&fm=jpg&q=85&w=900", "A compact tomato plant for a supported pot or balcony grow bag."),
     makeDemoPlant("lemon-thai", "Thai Lemon Sapling", "Fruiting Plants", 229, "Outdoor", "Full sun", "photo-1591857177580-dc82b9ac4e1e", "A citrus sapling for a sunny terrace, courtyard or large grow bag."),
     makeDemoPlant("tomato-cherry", "Cherry Tomato Plant", "Fruiting Plants", 89, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1660663898041-6caa8907596b?auto=format&fit=crop&fm=jpg&q=85&w=900", "A compact fruiting plant for a sunny balcony or kitchen garden."),
   ],
   "Ornamental Plants": [
-    makeDemoPlant("monstera", "Monstera Deliciosa", "Ornamental Plants", 349, "Indoor", "Bright indirect", "https://www.plantvine.com/plants/Monstera-deliciosa-7G-Main-1.jpg", "Bold split leaves make this tropical foliage plant a striking feature."),
+    makeDemoPlant("monstera", "Monstera Deliciosa", "Ornamental Plants", 349, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "Bold split leaves make this tropical foliage plant a striking feature."),
     makeDemoPlant("areca", "Areca Palm", "Ornamental Plants", 299, "Indoor", "Bright filtered", "photo-1604762524889-3e2fcc145683", "A graceful palm that adds height and soft tropical texture."),
     makeDemoPlant("croton", "Croton Petra", "Ornamental Plants", 159, "Outdoor", "Bright indirect", "https://assets.wfcdn.com/im/14535603/compr-r85/2460/246037470/OnlinePlantCenter%2BLive%2BFoliage%2BPlant%2Bin%2BPot.jpg", "Colourful foliage brings contrast to patios and bright balconies."),
     makeDemoPlant("syngonium", "Pink Syngonium", "Ornamental Plants", 129, "Indoor", "Medium indirect", "https://www.mashtalegypt.com/media/Syngonium-Red-Heart.jpg", "An easy foliage plant with arrow-shaped leaves and soft colour."),
-    makeDemoPlant("monstera-adansonii", "Monstera Adansonii", "Ornamental Plants", 249, "Indoor", "Bright indirect", "https://www.plantvine.com/plants/Monstera-deliciosa-7G-Main-1.jpg", "A tropical climbing foliage plant with distinctive leaf openings."),
+    makeDemoPlant("monstera-adansonii", "Monstera Adansonii", "Ornamental Plants", 249, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "A tropical climbing foliage plant with distinctive leaf openings."),
     makeDemoPlant("croton-petra", "Croton Petra", "Ornamental Plants", 169, "Outdoor", "Bright indirect", "https://assets.wfcdn.com/im/14535603/compr-r85/2460/246037470/OnlinePlantCenter%2BLive%2BFoliage%2BPlant%2Bin%2BPot.jpg", "Colourful foliage with vivid green, yellow and orange tones."),
   ],
   "Indoor Plants": [
     makeDemoPlant("snake", "Snake Plant", "Indoor Plants", 199, "Indoor", "Low to bright indirect", "photo-1593482892290-f54927ae2b7f", "A resilient upright houseplant that tolerates lower light and missed watering."),
-    makeDemoPlant("zz", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://tomaszewski.pl/96490-large_default/zamiokulkas-4.jpg?ps_cache=3265", "Glossy upright foliage and low-maintenance care for indoor spaces."),
+    makeDemoPlant("zz", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=1000&q=85", "Glossy upright foliage and low-maintenance care for indoor spaces."),
     makeDemoPlant("peace-lily", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290", "Elegant green leaves and white blooms for a softly lit room."),
     makeDemoPlant("rubber", "Rubber Plant", "Indoor Plants", 299, "Indoor", "Bright indirect", "photo-1509423350716-97f9360b4e09", "A sculptural indoor plant with broad, glossy leaves."),
-    makeDemoPlant("zz-plant", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://tomaszewski.pl/96490-large_default/zamiokulkas-4.jpg?ps_cache=3265", "Glossy upright foliage and low-maintenance care for indoor spaces."),
+    makeDemoPlant("zz-plant", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=1000&q=85", "Glossy upright foliage and low-maintenance care for indoor spaces."),
     makeDemoPlant("peace-lily-white", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290", "Elegant green leaves and white blooms for a softly lit room."),
   ],
   "Succulents": [
     makeDemoPlant("aloe", "Aloe Vera", "Succulents", 79, "Outdoor", "Bright indirect to full sun", "photo-1509423350716-97f9360b4e09", "A hardy succulent that prefers bright light and infrequent watering."),
-    makeDemoPlant("jade", "Jade Plant", "Succulents", 99, "Indoor", "Bright indirect", "https://www.greenie.ae/cdn/shop/files/Crassula-ovata-Jade-Plant-17x35cm_5000x_8ad7bfd3-71f4-4b07-8615-e3512f62b87d.jpg?v=1684840647&width=533", "A compact succulent with fleshy leaves and a tree-like form."),
+    makeDemoPlant("jade", "Jade Plant", "Succulents", 99, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=1000&q=85", "A compact succulent with fleshy leaves and a tree-like form."),
     makeDemoPlant("echeveria", "Echeveria", "Succulents", 89, "Outdoor", "Bright light", "photo-1509423350716-97f9360b4e09", "A neat rosette-forming succulent for a bright windowsill."),
     makeDemoPlant("haworthia", "Haworthia", "Succulents", 119, "Indoor", "Bright indirect", "https://plantorbit.com/cdn/shop/files/white-Photoroom_27.webp?v=1754982392", "A small architectural succulent that suits compact spaces."),
-    makeDemoPlant("jade-tree", "Jade Tree", "Succulents", 119, "Indoor", "Bright indirect", "https://www.greenie.ae/cdn/shop/files/Crassula-ovata-Jade-Plant-17x35cm_5000x_8ad7bfd3-71f4-4b07-8615-e3512f62b87d.jpg?v=1684840647&width=533", "A compact, tree-form succulent with thick glossy leaves."),
+    makeDemoPlant("jade-tree", "Jade Tree", "Succulents", 119, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=1000&q=85", "A compact, tree-form succulent with thick glossy leaves."),
     makeDemoPlant("echeveria-blue", "Echeveria", "Succulents", 99, "Outdoor", "Bright light", "https://plantorbit.com/cdn/shop/files/white-Photoroom_27.webp?v=1754982392", "A neat rosette-forming succulent for a bright windowsill or patio."),
   ],
 };
@@ -169,7 +169,7 @@ const demoProductsByKind: Record<string, Plant[]> = {
     makeDemoCollectionItem("green-chilli", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "photo-1563565375-f3fdfdbefa83", "A productive chilli variety for a warm, sunny growing space.", "1 packet"),
     makeDemoCollectionItem("spinach", "Spinach Seeds", "Leafy Vegetable Seeds", 35, "seed", "photo-1576045057995-568f588f82fb", "Fast-growing leafy greens for regular home harvests.", "1 packet"),
     makeDemoCollectionItem("coriander", "Coriander Seeds", "Herb Seeds", 30, "seed", "photo-1601493700631-2b16ec4b4716", "A useful kitchen herb that grows well in pots and garden beds.", "1 packet"),
-    makeDemoCollectionItem("spinach-palak", "Palak Seeds", "Leafy Vegetable Seeds", 35, "seed", "https://cdn.vaaree.com/catalog/assets/ast_6ed5bb7e1c8c4e6d005e4fe682951e4f/original/D_79de2951-b665-4375-b256-427bf3a300dd.jpg", "A leafy green for repeated home harvests in cool-season beds and containers.", "1 packet"),
+    makeDemoCollectionItem("spinach-palak", "Palak Seeds", "Leafy Vegetable Seeds", 35, "seed", "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=1000&q=85", "A leafy green for repeated home harvests in cool-season beds and containers.", "1 packet"),
     makeDemoCollectionItem("green-chilli-packet", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=900&q=85", "A warm-season kitchen-garden crop for sunny pots and grow bags.", "1 packet"),
   ],
   compost: [
