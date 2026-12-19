@@ -50,23 +50,27 @@ const seedFolders = [
 const demoPhoto = (name: string, category: string) => {
   const key = `${name} ${category}`.toLowerCase();
   const photos: Array<[RegExp, string]> = [
-    [/tomato/, "photo-1592841200221-a6898f307baa"],
-    [/chilli|chili/, "photo-1563565375-f3fdfdbefa83"],
-    [/spinach|palak|leafy/, "photo-1576045057995-568f588f82fb"],
-    [/coriander|dhaniya|mint|pudina|herb/, "photo-1601493700631-2b16ec4b4716"],
-    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "photo-1589923188900-85dae523342b"],
-    [/snake plant/, "photo-1593482892290-f54927ae2b7f"],
-    [/peace lily/, "photo-1598880940080-ff9a29891b85"],
-    [/jade|aloe|echeveria|haworthia|succulent/, "photo-1509423350716-97f9360b4e09"],
-    [/monstera|syngonium|croton|ornamental|rubber plant/, "photo-1501004318641-b39e6451bec6"],
-    [/areca|palm/, "photo-1604762524889-3e2fcc145683"],
-    [/jasmine|mogra/, "photo-1497250681960-ef046c08a56e"],
-    [/hibiscus|ixora|marigold|bougainvillea|flower/, "photo-1508610048659-a06b669e3321"],
-    [/lemon|citrus/, "photo-1591857177580-dc82b9ac4e1e"],
-    [/guava|fruit/, "photo-1501004318641-b39e6451bec6"],
+    [/spinach|palak/, "https://cdn.dotpe.in/longtail/store-items/5404012/UINbV8YS.jpeg"],
+    [/coriander|dhaniya/, "https://tiimg.tistatic.com/fp/1/008/089/good-fragrance-healthy-natural-rich-taste-green-fresh-coriander-leaves-104.jpg"],
+    [/mint|pudina/, "https://images.squarespace-cdn.com/content/v1/5cb6e3827eb88c314f4a869c/1587883455749-X57WMVPSWF7RL7WUGN36/DSC01043.jpg?format=2500w"],
+    [/chilli|chili/, "https://vizaggrocers.com/2103-large_default/greenchilli-paccimirci-hareemirch.jpg"],
+    [/tomato/, "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=900&q=85"],
+    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "https://dyimg77.exportersindia.com/product_images/bc-full/2026/2/15768236/organic-vermicompost-fertilizer-1772100159-8601452.jpg"],
+    [/snake plant|sansevieria/, "https://zielonyogrodek.pl/i/2025/06/17/114352-91b7-1600x0_sansewieria.jpg"],
+    [/peace lily/, "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290"],
+    [/jade|aloe|echeveria|haworthia|succulent/, "https://plantify.co.za/cdn/shop/products/aloevera1200x1200.jpg?v=1620828484"],
+    [/monstera|syngonium|croton|ornamental|rubber plant/, "https://assets.danubehome.com/media/dh-seller/p/290103600316/290103600316-sp-22-04-26-1.jpg"],
+    [/areca|palm/, "https://images.unsplash.com/photo-1604762524889-3e2fcc145683?auto=format&fit=crop&w=900&q=85"],
+    [/jasmine|mogra/, "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp"],
+    [/hibiscus|ixora|marigold|bougainvillea|flower|calendula/, "https://pixahive.com/wp-content/uploads/2020/09/Close-up-of-a-Marigold-Flower-69558-pixahive-1024x768.jpg"],
+    [/lemon|citrus/, "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=85"],
+    [/guava|fruit/, "https://cdn.auchan.fr/media/A0219870327000035108PRIMARY_2048x2048/B2CD/"],
+    [/pea/, "https://c.cdnmp.net/592978066/p/l/6/talbot-30-gr-seminte-mazare-de-gradina-timpurie-randament-ridicat~54346.jpg"],
+    [/radish/, "https://product.hstatic.net/200000490797/product/c-cai-001-03_35d0a720672e4f89bf8869db4edacced_1024x1024.jpg"],
+    [/carrot/, "https://images.rawpixel.com/image_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAxL3Jhd3BpeGVsb2ZmaWNlNV9waG90b19vZl9hX2ZyZXNoX3NpbmdsZV9faGVpcmxvb21fY2Fycm90X2lzb2xhdF81YWQxODljZS01NmQ2LTQzZDYtYmRkMS0wNjVhNDdjYThjODRfMS5qcGc.jpg"],
+    [/basil/, "https://ferriseeds.com/cdn/shop/files/basil-3532424_1280_cb440eed-92ac-44fd-a4d7-7a5e8b1ef244.jpg?v=1746644958&width=1024"],
   ];
-  const match = photos.find(([pattern]) => pattern.test(key));
-  return `https://images.unsplash.com/${match?.[1] || "photo-1497250681960-ef046c08a56e"}?auto=format&fit=crop&w=900&q=85`;
+  return photos.find(([pattern]) => pattern.test(key))?.[1] ?? "";
 };
 
 const makeDemoPlant = (
@@ -478,11 +482,15 @@ function ProductRail({ title, subtitle, products, viewAllTo }: { title: string; 
         <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2><p className="mt-1 text-sm text-[#c7cec1]">{subtitle} <span className="text-[#aab5a4]">· {products.length} items</span></p></div>
         {viewAllTo && <Link to={viewAllTo} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">View full catalog <ArrowRight className="h-4 w-4" /></Link>}
       </div>
-      <div className="relative">
-        {canScrollLeft && <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className={arrowClass + " left-0"}><ChevronLeft className="h-5 w-5" /></button>}
-        {canScrollRight && <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className={arrowClass + " right-0"}><ChevronRight className="h-5 w-5" /></button>}
-        <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
+      <div className="flex min-w-0 items-stretch gap-2">
+        <div className="flex w-10 shrink-0 items-center justify-center">
+          {canScrollLeft && <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className={arrowClass}><ChevronLeft className="h-5 w-5" /></button>}
+        </div>
+        <div ref={railRef} className="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
           {products.map((plant) => <div key={plant.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={plant} />{plant.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+        </div>
+        <div className="flex w-10 shrink-0 items-center justify-center">
+          {canScrollRight && <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className={arrowClass}><ChevronRight className="h-5 w-5" /></button>}
         </div>
       </div>
     </section>
