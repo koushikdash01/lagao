@@ -294,8 +294,6 @@ export function Catalog() {
     if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
   }, [collectionProducts, kind, activeFolder, sort, isSearchResults, searchQuery, selectedCategory]);
-  const featuredProductIds: Record<string, string[]> = { plant: ["demo-hibiscus", "demo-lemon", "demo-monstera", "demo-snake"], seed: ["demo-seed-tomato", "demo-seed-marigold", "demo-seed-coriander"] };
-  const featuredProducts = collectionProducts.filter((p) => featuredProductIds[kind]?.includes(p.id));
   const folderCounts = useMemo(() => {
     if (kind === "seed") {
       return Object.fromEntries(seedFolders.map((folder) => [folder.name, collectionProducts.filter((p) => p.category.toLowerCase() === folder.name.toLowerCase()).length]));
