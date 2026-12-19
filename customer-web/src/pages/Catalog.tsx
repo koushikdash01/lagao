@@ -10,38 +10,38 @@ const plantFolders = [
   {
     name: "Flowering Plants",
     description: "Colour, blooms and seasonal favourites.",
-    image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=85&w=1000&auto=format&fit=crop",
+    image: "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/68690eba35902368817a6629/1percent20-55-.jpg",
     match: (p: Plant) => /flower|bloom|rose|marigold|hibiscus|jasmine|lily|petunia|bougainvillea/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Fruiting Plants",
     description: "Grow something you can harvest.",
-    image: "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?q=85&w=1000&auto=format&fit=crop",
+    image: "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/69a57f49f5079bc2e85595c4/webp/60-1--480x480.png",
     match: (p: Plant) => /fruit|citrus|lemon|guava|mango|chilli|tomato|berry|papaya/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Ornamental Plants",
     description: "Foliage and form for every corner.",
-    image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?q=85&w=1000&auto=format&fit=crop",
+    image: "https://www.plantvine.com/plants/Monstera-deliciosa-7G-Main-1.jpg",
     match: (p: Plant) => /ornamental|foliage|decorative|areca|monstera|palm|pothos|money plant/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Indoor Plants",
     description: "Bring a little green indoors.",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=85&w=1000&auto=format&fit=crop",
+    image: "https://tomaszewski.pl/96490-large_default/zamiokulkas-4.jpg?ps_cache=3265",
     match: (p: Plant) => p.type === "Indoor" || /indoor|air purifying/i.test(p.category),
   },
   {
     name: "Succulents",
     description: "Sculptural plants that need less fuss.",
-    image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?q=85&w=1000&auto=format&fit=crop",
+    image: "https://www.greenie.ae/cdn/shop/files/Crassula-ovata-Jade-Plant-17x35cm_5000x_8ad7bfd3-71f4-4b07-8615-e3512f62b87d.jpg?v=1684840647&width=533",
     match: (p: Plant) => /succulent|cactus|aloe|jade/i.test(`${p.category} ${p.name}`),
   },
 ];
 
 
 const seedFolders = [
-  { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://images.unsplash.com/photo-1592841200221-a6898f307baa?q=85&w=1000&auto=format&fit=crop" },
+  { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://cdn.vaaree.com/catalog/assets/ast_6ed5bb7e1c8c4e6d005e4fe682951e4f/original/D_79de2951-b665-4375-b256-427bf3a300dd.jpg" },
   { name: "Flower Seeds", description: "Bring colour to balconies and gardens.", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=85&w=1000&auto=format&fit=crop" },
   { name: "Herb Seeds", description: "Start a useful kitchen herb garden.", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=85&w=1000&auto=format&fit=crop" },
   { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=85&w=1000&auto=format&fit=crop" },
@@ -425,9 +425,7 @@ export function Catalog() {
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Featured</h2>
               <p className="mt-1 text-sm text-[#c7cec1]">A few picks worth a closer look.</p>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-              {featuredProducts.map((plant) => <PlantCard key={`featured-${plant.id}`} plant={plant} />)}
-            </div>
+            <ProductRail title="Featured" subtitle="A few picks worth a closer look." products={featuredProducts} />
           </section>
         )}
       </section>
