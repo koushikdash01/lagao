@@ -57,11 +57,18 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
       <article className="group relative flex flex-col sm:flex-row gap-3 sm:gap-4 overflow-hidden rounded-2xl border border-leaf-900/10 bg-white p-3 shadow-sm transition-all duration-200 hover:shadow-md dark:border-white/10 dark:bg-stone-900/80">
         {/* Thumbnail Image */}
         <div className="relative h-44 sm:h-36 sm:w-36 w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800">
-          <Link to={`/plants/${plant.id}`} className="block h-full w-full">
+          <Link to={`/plants/${plant.id}`} className="relative block h-full w-full">
+            <span data-image-fallback className="absolute inset-0 hidden items-center justify-center bg-[#e9ece5] px-4 text-center text-xs font-semibold text-[#526153]">Photo unavailable</span>
             <img
               src={plant.image}
               alt={plant.name}
               loading="lazy"
+              onError={(event) => {
+                const image = event.currentTarget;
+                image.style.display = "none";
+                const fallback = image.parentElement?.querySelector("[data-image-fallback]");
+                fallback?.classList.remove("hidden");
+              }}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </Link>
