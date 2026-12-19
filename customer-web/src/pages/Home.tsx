@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Leaf, ChevronLeft, ChevronRight,
 } from "lucide-react";
@@ -208,50 +208,46 @@ export function Home() {
 }
 
 function ProductSection({
-  eyebrow,
-  title,
-  subtitle,
-  products,
-  link,
-  linkLabel,
-  emptyMessage,
-  compactTop = false,
+  eyebrow, title, subtitle, products, link, linkLabel, emptyMessage, compactTop = false,
 }: {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  products: Plant[];
-  link: string;
-  linkLabel: string;
-  emptyMessage: string;
-  compactTop?: boolean;
+  eyebrow: string; title: string; subtitle: string; products: Plant[]; link: string; linkLabel: string; emptyMessage: string; compactTop?: boolean;
 }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const updateEdges = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    setCanScrollLeft(rail.scrollLeft > 4);
+    setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+  };
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    updateEdges();
+    rail.addEventListener("scroll", updateEdges, { passive: true });
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail);
+    return () => { rail.removeEventListener("scroll", updateEdges); observer.disconnect(); };
+  }, [products.length]);
+  const scroll = (direction: "left" | "right") => railRef.current?.scrollBy({ left: direction === "left" ? -railRef.current.clientWidth * 0.85 : railRef.current.clientWidth * 0.85, behavior: "smooth" });
+  const arrowClass = "absolute top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
   return (
     <section className={`bg-[#2c382f] ${compactTop ? "pt-10 pb-8 lg:pt-12 lg:pb-10" : "py-8 lg:py-10"}`}>
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#aab5a4]">{eyebrow}</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#c7cec1]">{subtitle}</p>
-          </div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#aab5a4]">{eyebrow}</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm text-[#c7cec1]">{subtitle}</p></div>
           <Link to={link} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">{linkLabel} <ArrowRight className="h-4 w-4" /></Link>
         </div>
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-            {products.map((product) => (
-              <div key={product.id} className="relative">
-                <PlantCard plant={product} />
-                {product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}
-              </div>
-            ))}
+          <div className="relative">
+            {canScrollLeft && <button type="button" aria-label={`Scroll ${title} left`} onClick={() => scroll("left")} className={arrowClass + " left-0"}><ChevronLeft className="h-5 w-5" /></button>}
+            {canScrollRight && <button type="button" aria-label={`Scroll ${title} right`} onClick={() => scroll("right")} className={arrowClass + " right-0"}><ChevronRight className="h-5 w-5" /></button>}
+            <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
+              {products.map((product) => <div key={product.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={product} />{product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+            </div>
           </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">
-            {emptyMessage}
-            <Link to="/catalog" className="ml-2 inline-flex items-center gap-1 font-semibold text-[#d6e0cd] hover:text-white">Browse the catalogue <ArrowRight className="h-3.5 w-3.5" /></Link>
-          </div>
-        )}
+        ) : <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">{emptyMessage}<Link to="/catalog" className="ml-2 inline-flex items-center gap-1 font-semibold text-[#d6e0cd] hover:text-white">Browse the catalogue <ArrowRight className="h-3.5 w-3.5" /></Link></div>}
       </div>
     </section>
   );
