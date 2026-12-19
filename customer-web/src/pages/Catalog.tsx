@@ -338,7 +338,7 @@ export function Catalog() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
-        {!isCuratedCollection && !isSearchResults && !selectedCategory && !activeFolder && (
+        {!isCuratedCollection && !isSearchResults && !selectedCategory && !activeFolder && (isPlantCollection || kind === "seed") && (
           <div className="mb-10">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -418,16 +418,7 @@ export function Catalog() {
             )}
           </>
         )}
-        {!isCuratedCollection && !isSearchResults && !selectedCategory && !activeFolder && featuredProducts.length > 0 && (isPlantCollection || kind === "seed") && (
-          <section className="mt-14">
-            <div className="mb-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">A little Lagao edit</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Featured</h2>
-              <p className="mt-1 text-sm text-[#c7cec1]">A few picks worth a closer look.</p>
-            </div>
-            <ProductRail title="Featured" subtitle="A few picks worth a closer look." products={featuredProducts} />
-          </section>
-        )}
+
       </section>
     </main>
   );
@@ -444,7 +435,7 @@ function ProductRail({ title, subtitle, products }: { title: string; subtitle: s
     <section className="min-w-0">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2><p className="mt-1 text-sm text-[#c7cec1]">{subtitle} <span className="text-[#aab5a4]">· {products.length} items</span></p></div>
-        <div className="hidden shrink-0 gap-2 sm:flex">
+        <div className="flex shrink-0 gap-1.5">
           <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronLeft className="h-5 w-5" /></button>
           <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronRight className="h-5 w-5" /></button>
         </div>
