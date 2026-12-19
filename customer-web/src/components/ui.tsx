@@ -58,7 +58,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
         {/* Thumbnail Image */}
         <div className="relative h-44 sm:h-36 sm:w-36 w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800">
           <Link to={`/plants/${plant.id}`} className="relative block h-full w-full">
-            <span data-image-fallback className="absolute inset-0 hidden items-center justify-center bg-[#e9ece5] px-4 text-center text-xs font-semibold text-[#526153]">Photo unavailable</span>
+            <span data-image-fallback className="absolute inset-0 hidden flex items-center justify-center bg-[#e9ece5] px-4 text-center text-xs font-semibold text-[#526153]">Photo unavailable</span>
             <img
               src={plant.image}
               alt={plant.name}
@@ -375,7 +375,12 @@ export function QuickViewModal({ plant, onClose }: { plant: Plant; onClose: () =
 
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative h-56 sm:h-48 sm:w-48 shrink-0 overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800">
-            <img src={plant.image} alt={plant.name} className="h-full w-full object-cover" />
+            <span data-image-fallback className="absolute inset-0 hidden flex items-center justify-center bg-[#e9ece5] px-4 text-center text-xs font-semibold text-[#526153]">Photo unavailable</span>
+            <img src={plant.image} alt={plant.name} onError={(event) => {
+              const image = event.currentTarget;
+              image.style.display = "none";
+              image.parentElement?.querySelector("[data-image-fallback]")?.classList.remove("hidden");
+            }} className="h-full w-full object-cover" />
             {discountPercent > 0 && (
               <span className="absolute left-2 top-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white shadow">
                 {discountPercent}% OFF
