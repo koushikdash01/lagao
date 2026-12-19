@@ -35,7 +35,7 @@ const heroSlides = [
 
 const fillWithDemo = (live: Plant[], demo: Plant[]) => [
   ...live.slice(0, 4),
-  ...demo.slice(0, Math.max(0, 4 - live.length)),
+  ...demo.slice(0, Math.max(0, 8 - live.length)),
 ];
 
 const winterKeywords = [
@@ -230,7 +230,7 @@ function ProductSection({
     observer.observe(rail);
     return () => { rail.removeEventListener("scroll", updateEdges); observer.disconnect(); };
   }, [products.length]);
-  const scroll = (direction: "left" | "right") => railRef.current?.scrollBy({ left: direction === "left" ? -railRef.current.clientWidth * 0.85 : railRef.current.clientWidth * 0.85, behavior: "smooth" });
+  const scroll = (direction: "left" | "right") => { const rail = railRef.current; if (rail) rail.scrollBy({ left: direction === "left" ? -rail.clientWidth * 0.85 : rail.clientWidth * 0.85, behavior: "smooth" }); };
   const arrowClass = "absolute top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
   return (
     <section className={`bg-[#2c382f] ${compactTop ? "pt-10 pb-8 lg:pt-12 lg:pb-10" : "py-8 lg:py-10"}`}>
