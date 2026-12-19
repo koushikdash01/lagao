@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Sprout } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 import { PlantCard } from "../components/ui";
@@ -10,42 +10,64 @@ const plantFolders = [
   {
     name: "Flowering Plants",
     description: "Colour, blooms and seasonal favourites.",
-    image: "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/68690eba35902368817a6629/1percent20-55-.jpg",
+    image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=900&q=85",
     match: (p: Plant) => /flower|bloom|rose|marigold|hibiscus|jasmine|lily|petunia|bougainvillea/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Fruiting Plants",
     description: "Grow something you can harvest.",
-    image: "https://www.urvann.com/s/6176774ef575bbd2b3331c8a/69a57f49f5079bc2e85595c4/webp/60-1--480x480.png",
+    image: "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=85",
     match: (p: Plant) => /fruit|citrus|lemon|guava|mango|chilli|tomato|berry|papaya/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Ornamental Plants",
     description: "Foliage and form for every corner.",
-    image: "https://www.plantvine.com/plants/Monstera-deliciosa-7G-Main-1.jpg",
+    image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=85",
     match: (p: Plant) => /ornamental|foliage|decorative|areca|monstera|palm|pothos|money plant/i.test(`${p.category} ${p.name}`),
   },
   {
     name: "Indoor Plants",
     description: "Bring a little green indoors.",
-    image: "https://tomaszewski.pl/96490-large_default/zamiokulkas-4.jpg?ps_cache=3265",
+    image: "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=900&q=85",
     match: (p: Plant) => p.type === "Indoor" || /indoor|air purifying/i.test(p.category),
   },
   {
     name: "Succulents",
     description: "Sculptural plants that need less fuss.",
-    image: "https://www.greenie.ae/cdn/shop/files/Crassula-ovata-Jade-Plant-17x35cm_5000x_8ad7bfd3-71f4-4b07-8615-e3512f62b87d.jpg?v=1684840647&width=533",
+    image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=900&q=85",
     match: (p: Plant) => /succulent|cactus|aloe|jade/i.test(`${p.category} ${p.name}`),
   },
 ];
 
 
 const seedFolders = [
-  { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://cdn.vaaree.com/catalog/assets/ast_6ed5bb7e1c8c4e6d005e4fe682951e4f/original/D_79de2951-b665-4375-b256-427bf3a300dd.jpg" },
+  { name: "Vegetable Seeds", description: "Grow vegetables in pots and beds.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=900&q=85" },
   { name: "Flower Seeds", description: "Bring colour to balconies and gardens.", image: "https://images.unsplash.com/photo-1508610048659-a06b669e3321?q=85&w=1000&auto=format&fit=crop" },
   { name: "Herb Seeds", description: "Start a useful kitchen herb garden.", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=85&w=1000&auto=format&fit=crop" },
   { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?q=85&w=1000&auto=format&fit=crop" },
 ];
+
+const demoPhoto = (name: string, category: string) => {
+  const key = `${name} ${category}`.toLowerCase();
+  const photos: Array<[RegExp, string]> = [
+    [/tomato/, "photo-1592841200221-a6898f307baa"],
+    [/chilli|chili/, "photo-1563565375-f3fdfdbefa83"],
+    [/spinach|palak|leafy/, "photo-1576045057995-568f588f82fb"],
+    [/coriander|dhaniya|mint|pudina|herb/, "photo-1601493700631-2b16ec4b4716"],
+    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "photo-1589923188900-85dae523342b"],
+    [/snake plant/, "photo-1593482892290-f54927ae2b7f"],
+    [/peace lily/, "photo-1598880940080-ff9a29891b85"],
+    [/jade|aloe|echeveria|haworthia|succulent/, "photo-1509423350716-97f9360b4e09"],
+    [/monstera|syngonium|croton|ornamental|rubber plant/, "photo-1501004318641-b39e6451bec6"],
+    [/areca|palm/, "photo-1604762524889-3e2fcc145683"],
+    [/jasmine|mogra/, "photo-1497250681960-ef046c08a56e"],
+    [/hibiscus|ixora|marigold|bougainvillea|flower/, "photo-1508610048659-a06b669e3321"],
+    [/lemon|citrus/, "photo-1591857177580-dc82b9ac4e1e"],
+    [/guava|fruit/, "photo-1501004318641-b39e6451bec6"],
+  ];
+  const match = photos.find(([pattern]) => pattern.test(key));
+  return `https://images.unsplash.com/${match?.[1] || "photo-1497250681960-ef046c08a56e"}?auto=format&fit=crop&w=900&q=85`;
+};
 
 const makeDemoPlant = (
   id: string,
@@ -65,7 +87,7 @@ const makeDemoPlant = (
   stock: 20,
   type,
   sunlight,
-  image: image.startsWith("https://") ? image : `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
+  image: demoPhoto(name, category),
   description,
   productKind: "plant",
   sku: `DEMO-FOLDER-${id.toUpperCase()}`,
@@ -134,7 +156,7 @@ const makeDemoCollectionItem = (
   stock: 20,
   type: "Outdoor",
   sunlight: "",
-  image: `https://images.unsplash.com/${image}?q=85&w=900&auto=format&fit=crop`,
+  image: demoPhoto(name, category),
   description,
   productKind: kind,
   sku: `DEMO-${kind.toUpperCase()}-${id.toUpperCase()}`,
@@ -148,7 +170,7 @@ const demoProductsByKind: Record<string, Plant[]> = {
     makeDemoCollectionItem("spinach", "Spinach Seeds", "Leafy Vegetable Seeds", 35, "seed", "photo-1576045057995-568f588f82fb", "Fast-growing leafy greens for regular home harvests.", "1 packet"),
     makeDemoCollectionItem("coriander", "Coriander Seeds", "Herb Seeds", 30, "seed", "photo-1601493700631-2b16ec4b4716", "A useful kitchen herb that grows well in pots and garden beds.", "1 packet"),
     makeDemoCollectionItem("spinach-palak", "Palak Seeds", "Leafy Vegetable Seeds", 35, "seed", "https://cdn.vaaree.com/catalog/assets/ast_6ed5bb7e1c8c4e6d005e4fe682951e4f/original/D_79de2951-b665-4375-b256-427bf3a300dd.jpg", "A leafy green for repeated home harvests in cool-season beds and containers.", "1 packet"),
-    makeDemoCollectionItem("green-chilli-packet", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "https://www.ugaoo.com/cdn/shop/files/1_f7927c5b-1f3f-4afa-9152-e7946a84fa24.jpg?v=1756485659&width=1100", "A warm-season kitchen-garden crop for sunny pots and grow bags.", "1 packet"),
+    makeDemoCollectionItem("green-chilli-packet", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=900&q=85", "A warm-season kitchen-garden crop for sunny pots and grow bags.", "1 packet"),
   ],
   compost: [
     makeDemoCollectionItem("vermicompost", "Vermicompost", "Organic Compost", 49, "compost", "photo-1589923188900-85dae523342b", "Nutrient-rich organic matter for improving soil structure and plant growth.", "1 kg"),
@@ -156,7 +178,7 @@ const demoProductsByKind: Record<string, Plant[]> = {
     makeDemoCollectionItem("potting-mix", "All-purpose Potting Mix", "Growing Medium", 69, "compost", "photo-1585320806297-9794b3e4eeae", "A ready-to-use growing medium for everyday container gardening.", "1 kg"),
     makeDemoCollectionItem("leaf-compost", "Leaf Compost", "Organic Compost", 45, "compost", "photo-1599685315640-6ec3f3a5a4f7", "Composted leaves that add organic matter and improve soil texture.", "1 kg"),
     makeDemoCollectionItem("premium-vermicompost", "Premium Vermicompost", "Organic Compost", 69, "compost", "https://gaumaya.com/_astro/packaging_1kg_front_cutout.DAqC5XyK_2wKzGv.webp", "A screened organic amendment for improving soil structure and supporting healthy roots.", "1 kg"),
-    makeDemoCollectionItem("leaf-mould", "Leaf Mould Compost", "Organic Compost", 49, "compost", "https://www.naturalfarmproduct.in/images/organic-manure.jpg", "Composted leaf matter for improving texture and moisture retention in potting soil.", "1 kg"),
+    makeDemoCollectionItem("leaf-mould", "Leaf Mould Compost", "Organic Compost", 49, "compost", "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=900&q=85", "Composted leaf matter for improving texture and moisture retention in potting soil.", "1 kg"),
   ],
 };
 
@@ -376,7 +398,7 @@ export function Catalog() {
           <div className="space-y-12">
             {(kind === "plant" ? plantFolders : kind === "seed" ? seedFolders : [{ name: "Organic Compost", description: "Soil nourishment and growing mixes.", image: "" }, { name: "Growing Medium", description: "Ready-to-use blends for containers.", image: "" }, { name: "Soil Improvers", description: "Build healthier soil over time.", image: "" }]).map((folder) => {
               const products = collectionProducts.filter((product) => kind === "plant" ? (folder as typeof plantFolders[number]).match(product) : product.category.toLowerCase().includes(folder.name.toLowerCase().replace(" seeds", "")) || (kind === "compost" && (folder.name === "Organic Compost" ? /compost|manure/i.test(product.name) : folder.name === "Growing Medium" ? /mix|medium/i.test(product.name) : /conditioner|soil/i.test(product.name))));
-              return products.length ? <ProductRail key={folder.name} title={folder.name} subtitle={folder.description} products={products} /> : null;
+              return products.length ? <ProductRail key={folder.name} title={folder.name} subtitle={folder.description} products={products} viewAllTo={`/catalog?kind=${kind}`} /> : null;
             })}
           </div>
         )}
@@ -399,7 +421,7 @@ export function Catalog() {
             </div>
 
             {folderProducts.length ? (
-              <ProductRail title={activeFolder ? activeFolder.name : collection.title} subtitle="Scroll to explore the collection." products={folderProducts} />
+              <ProductRail title={activeFolder ? activeFolder.name : collection.title} subtitle="Scroll to explore the collection." products={folderProducts} viewAllTo={`/catalog?kind=${kind}`} />
             ) : (
               <div className="rounded-3xl border border-dashed border-[#566555] bg-[#2c382f] px-6 py-14 text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Sprout className="h-7 w-7" /></span>
@@ -422,24 +444,46 @@ export function Catalog() {
   );
 }
 
-function ProductRail({ title, subtitle, products }: { title: string; subtitle: string; products: Plant[] }) {
+function ProductRail({ title, subtitle, products, viewAllTo }: { title: string; subtitle: string; products: Plant[]; viewAllTo?: string }) {
   const railRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const updateEdges = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    setCanScrollLeft(rail.scrollLeft > 4);
+    setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+  };
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    updateEdges();
+    rail.addEventListener("scroll", updateEdges, { passive: true });
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail);
+    return () => {
+      rail.removeEventListener("scroll", updateEdges);
+      observer.disconnect();
+    };
+  }, [products.length]);
   const scroll = (direction: "left" | "right") => {
     const rail = railRef.current;
     if (!rail) return;
     rail.scrollBy({ left: direction === "left" ? -rail.clientWidth * 0.85 : rail.clientWidth * 0.85, behavior: "smooth" });
   };
+  const arrowClass = "absolute top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
   return (
     <section className="min-w-0">
-      <div className="mb-5 flex items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2><p className="mt-1 text-sm text-[#c7cec1]">{subtitle} <span className="text-[#aab5a4]">· {products.length} items</span></p></div>
-        <div className="flex shrink-0 gap-1.5">
-          <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronLeft className="h-5 w-5" /></button>
-          <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronRight className="h-5 w-5" /></button>
-        </div>
+        {viewAllTo && <Link to={viewAllTo} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">View full catalog <ArrowRight className="h-4 w-4" /></Link>}
       </div>
-      <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
-        {products.map((plant) => <div key={plant.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={plant} />{plant.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+      <div className="relative">
+        {canScrollLeft && <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className={arrowClass + " left-0"}><ChevronLeft className="h-5 w-5" /></button>}
+        {canScrollRight && <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className={arrowClass + " right-0"}><ChevronRight className="h-5 w-5" /></button>}
+        <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
+          {products.map((plant) => <div key={plant.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={plant} />{plant.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+        </div>
       </div>
     </section>
   );
