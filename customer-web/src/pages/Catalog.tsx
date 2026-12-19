@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
+import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
 
@@ -158,6 +159,8 @@ export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
     ...Object.values(demoProductsByFolder).flat(),
     ...demoProductsByKind.seed,
     ...demoProductsByKind.compost,
+    ...seasonalDemoProducts,
+    ...beginnerDemoProducts,
     makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "photo-1628556270448-4d4e4148e1b1", "A forgiving herb that grows well in a container with regular watering."),
   ];
   return [...new Map(allProducts.map((product) => [product.id, product])).values()];
@@ -291,14 +294,18 @@ export function Catalog() {
     }
     return Object.fromEntries(plantFolders.map((folder) => [folder.name, plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind && folder.match(p)).length + (demoProductsByFolder[folder.name]?.length || 0)]));
   }, [plants, kind, collectionProducts]);
-  const resetFolder = () => navigate(-1);
+  const resetFolder = () => updateParams({ folder: null });
   const goBack = () => {
     if (selectedFolder) {
       resetFolder();
       return;
     }
-    if (selectedCategory || isSearchResults) {
-      navigate(-1);
+    if (selectedCategory) {
+      updateParams({ category: null });
+      return;
+    }
+    if (isSearchResults) {
+      navigate("/catalog");
       return;
     }
     navigate("/");
