@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Heart, Minus, Package, Plus, ShieldCheck, ShoppingBag, Sprout, Sun, Truck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { type Plant } from "../data/catalog";
 import { getCatalogSearchProducts } from "./Catalog";
@@ -9,6 +9,11 @@ import { useStore } from "../lib/store";
 export function PlantDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const goBackToCollection = () => {
+    if (location.key !== "default") navigate(-1);
+    else navigate("/catalog");
+  };
   const { plants, productsReady, cart, addToCart, removeFromCart, updateQuantity, toggleWishlist, wishlist } = useStore();
   const products = useMemo(() => getCatalogSearchProducts(plants), [plants]);
   const product = products.find((item) => String(item.id) === id);
@@ -98,9 +103,9 @@ export function PlantDetails() {
   return (
     <main className="min-h-screen bg-[#263229] pb-20 text-[#f0eee3]">
       <div className="mx-auto max-w-[1440px] px-5 pt-7 sm:px-8 lg:px-12">
-        <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-semibold text-[#c7cec1] transition hover:text-white">
+        <button type="button" onClick={goBackToCollection} className="inline-flex items-center gap-2 text-sm font-semibold text-[#c7cec1] transition hover:text-white">
           <ArrowLeft className="h-4 w-4" /> Back to collection
-        </Link>
+        </button>
 
         <section className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(390px,0.92fr)] lg:gap-12">
           <div className="min-w-0">
