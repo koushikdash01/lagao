@@ -427,3 +427,26 @@ export function Catalog() {
     </main>
   );
 }
+
+function ProductRail({ title, subtitle, products }: { title: string; subtitle: string; products: Plant[] }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const scroll = (direction: "left" | "right") => {
+    const rail = railRef.current;
+    if (!rail) return;
+    rail.scrollBy({ left: direction === "left" ? -rail.clientWidth * 0.85 : rail.clientWidth * 0.85, behavior: "smooth" });
+  };
+  return (
+    <section className="min-w-0">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2><p className="mt-1 text-sm text-[#c7cec1]">{subtitle} <span className="text-[#aab5a4]">· {products.length} items</span></p></div>
+        <div className="hidden shrink-0 gap-2 sm:flex">
+          <button type="button" aria-label={"Scroll " + title + " left"} onClick={() => scroll("left")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronLeft className="h-5 w-5" /></button>
+          <button type="button" aria-label={"Scroll " + title + " right"} onClick={() => scroll("right")} className="grid h-10 w-10 place-items-center rounded-full border border-[#647365] bg-[#334238] text-[#f0eee3] transition hover:bg-[#dce6d4] hover:text-[#263229]"><ChevronRight className="h-5 w-5" /></button>
+        </div>
+      </div>
+      <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
+        {products.map((plant) => <div key={plant.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={plant} />{plant.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+      </div>
+    </section>
+  );
+}
