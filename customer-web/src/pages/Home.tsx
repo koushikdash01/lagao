@@ -240,11 +240,15 @@ function ProductSection({
           <Link to={link} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">{linkLabel} <ArrowRight className="h-4 w-4" /></Link>
         </div>
         {products.length > 0 ? (
-          <div className="relative">
-            {canScrollLeft && <button type="button" aria-label={`Scroll ${title} left`} onClick={() => scroll("left")} className={arrowClass + " left-0"}><ChevronLeft className="h-5 w-5" /></button>}
-            {canScrollRight && <button type="button" aria-label={`Scroll ${title} right`} onClick={() => scroll("right")} className={arrowClass + " right-0"}><ChevronRight className="h-5 w-5" /></button>}
-            <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
+          <div className="flex min-w-0 items-stretch gap-2">
+            <div className="flex w-10 shrink-0 items-center justify-center">
+              {canScrollLeft && <button type="button" aria-label={`Scroll ${title} left`} onClick={() => scroll("left")} className={arrowClass}><ChevronLeft className="h-5 w-5" /></button>}
+            </div>
+            <div ref={railRef} className="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
               {products.map((product) => <div key={product.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={product} />{product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
+            </div>
+            <div className="flex w-10 shrink-0 items-center justify-center">
+              {canScrollRight && <button type="button" aria-label={`Scroll ${title} right`} onClick={() => scroll("right")} className={arrowClass}><ChevronRight className="h-5 w-5" /></button>}
             </div>
           </div>
         ) : <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">{emptyMessage}<Link to="/catalog" className="ml-2 inline-flex items-center gap-1 font-semibold text-[#d6e0cd] hover:text-white">Browse the catalogue <ArrowRight className="h-3.5 w-3.5" /></Link></div>}
