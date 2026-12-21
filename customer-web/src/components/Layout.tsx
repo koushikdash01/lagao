@@ -27,16 +27,19 @@ export function Layout() {
     }
 
     const saveScrollPosition = () => {
-      scrollPositions.current[activeLocationKey.current] = window.scrollY;
+      const position = window.scrollY;
+      scrollPositions.current[activeLocationKey.current] = position;
+      try {
+        sessionStorage.setItem(`lagao:scroll-entry:${activeLocationKey.current}`, String(position));
+      } catch {
+        // In-memory restoration remains available if storage is unavailable.
+      }
     };
-    // Capture the position before React Router processes an internal link.
+    // Save before every in-app interaction, including links and controls that
+    // navigate through navigate() rather than a normal anchor.
     const saveBeforeNavigation = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const target = event.target as Element | null;
-      const anchor = target?.closest("a[href]");
-      if (!anchor) return;
-      const url = new URL((anchor as HTMLAnchorElement).href, window.location.href);
-      if (url.origin === window.location.origin) saveScrollPosition();
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      saveScrollPosition();
     };
     window.addEventListener("scroll", saveScrollPosition, { passive: true });
     document.addEventListener("click", saveBeforeNavigation, true);
@@ -51,13 +54,17 @@ export function Layout() {
     // Preserve the outgoing history entry, then restore the destination entry.
     scrollPositions.current[activeLocationKey.current] = window.scrollY;
     activeLocationKey.current = location.key;
-    const catalogScrollKey = `lagao:catalog-scroll:${location.pathname}${location.search}`;
-    const savedCatalogScroll = navigationType === "POP"
-      ? sessionStorage.getItem(catalogScrollKey)
-      : null;
+    let persistedScroll: string | null = null;
+    if (navigationType === "POP") {
+      try {
+        persistedScroll = sessionStorage.getItem(`lagao:scroll-entry:${location.key}`);
+      } catch {
+        persistedScroll = null;
+      }
+    }
     const nextScrollY = navigationType === "POP"
-      ? (savedCatalogScroll !== null
-          ? Math.max(0, Number(savedCatalogScroll) || 0)
+      ? (persistedScroll !== null
+          ? Math.max(0, Number(persistedScroll) || 0)
           : scrollPositions.current[location.key] ?? 0)
       : 0;
 
