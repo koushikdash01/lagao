@@ -221,7 +221,7 @@ function formatImageUrl(url: string): string {
         </div>
       ) : (
         <DataTable
-          columns={["Plant", "Category", "Price", "Stock", "Status", "Actions"]}
+          columns={["Product", "Category", "Price", "Stock", "Status", "Actions"]}
           rows={plants.map((plant) => [
             <div className="flex items-center gap-3">
               {plant.image_url && <img src={plant.image_url} alt="" className="h-10 w-10 rounded object-cover" />}
@@ -265,12 +265,12 @@ function formatImageUrl(url: string): string {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0c1a11] text-slate-900 dark:text-white overflow-y-auto max-h-[90vh]">
             <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/10">
-              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">{editingPlant ? "Edit Plant" : "Add New Plant"}</h3>
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">{editingPlant ? "Edit Product" : "Add New Product"}</h3>
               <button onClick={() => { setShowAddModal(false); setEditingPlant(null); resetForm(); }} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"><X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={editingPlant ? handleEditPlant : handleAddPlant} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Plant Name</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Product Name</label>
                 <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. Snake Plant" />
               </div>
               <div>
@@ -344,7 +344,7 @@ function formatImageUrl(url: string): string {
               </div>
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100 dark:border-white/10">
                 <Button type="button" variant="secondary" onClick={() => { setShowAddModal(false); setEditingPlant(null); resetForm(); }}>Cancel</Button>
-                <Button type="submit">{editingPlant ? "Update Plant" : "Save Plant"}</Button>
+                <Button type="submit">{editingPlant ? "Update Product" : "Save Product"}</Button>
               </div>
             </form>
           </div>
