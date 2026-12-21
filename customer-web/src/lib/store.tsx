@@ -148,6 +148,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // An empty successful response is authoritative: deleted/unlisted
       // products must disappear instead of surviving from an old cache.
       setPlantsState(mapped);
+      const currentById = new Map(mapped.map((product) => [product.id, product]));
+      setCart((items) => items.flatMap((item) => {
+        const current = currentById.get(item.id);
+        if (!current || current.stock <= 0) return [];
+        return [{ ...current, quantity: Math.min(item.quantity, current.stock) }];
+      }));
+      setWishlist((items) => items.flatMap((item) => {
+        const current = currentById.get(item.id);
+        return current ? [current] : [];
+      }));
       writeCache(PLANTS_CACHE_KEY, mapped);
     } catch (e) {
       // Keep the cached or local catalogue visible while the API is unavailable.
