@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
+import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 
 const plantFolders = [
   {
@@ -57,10 +58,12 @@ const uniqueProducts = (items: Plant[]) => {
   });
 };
 
-// The storefront API is the single source of truth. Never append local demo
-// records here: every visible card must resolve to a real storefront record.
+// Keep temporary demo products visible until real listings replace them.
+// Live API records come first, so a real listing always takes precedence over
+// a same-name demo item. Product detail, search, homepage rails and collections
+// all use this shared catalogue resolver.
 export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
-  return uniqueProducts(plants);
+  return uniqueProducts([...plants, ...seasonalDemoProducts, ...beginnerDemoProducts]);
 }
 
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
