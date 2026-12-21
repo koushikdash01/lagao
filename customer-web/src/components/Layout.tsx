@@ -68,9 +68,9 @@ export function Layout() {
     const restore = () => {
       if (finished) return;
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (maxScroll >= nextScrollY || attempts >= 12) {
+      if (maxScroll >= nextScrollY || attempts >= 60) {
         window.scrollTo({ top: Math.min(nextScrollY, maxScroll), left: 0, behavior: "instant" });
-        if (maxScroll >= nextScrollY || attempts >= 12) {
+        if (maxScroll >= nextScrollY || attempts >= 60) {
           finished = true;
           observer.disconnect();
         }
