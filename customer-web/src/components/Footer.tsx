@@ -13,7 +13,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative mt-20 border-t border-leaf-800/40 bg-gradient-to-b from-[#112a19] via-[#0d2214] to-[#07130b] text-white">
+    <footer className="relative mt-8 border-t border-leaf-800/40 bg-gradient-to-b from-[#112a19] via-[#0d2214] to-[#07130b] text-white">
       {/* Top Value Badges (Mobile & Desktop) */}
       <div className="border-b border-white/10 bg-black/20">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
@@ -61,9 +61,9 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         {/* Essential Policy Links */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-6 text-xs text-white/70">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs text-white/70">
           {policies.map((item) => (
             <Link
               key={item.label}
@@ -76,7 +76,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Row */}
-        <div className="mt-5 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-5 text-center text-[11px] sm:text-xs text-white/50 sm:flex-row sm:text-left">
+        <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-4 text-center text-[11px] sm:text-xs text-white/50 sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} Lagao.shop · All rights reserved.</p>
           <p className="flex items-center justify-center gap-1 text-white/70">
             Handcrafted with <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500 inline" /> for green living in India 🇮🇳
