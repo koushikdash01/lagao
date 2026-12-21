@@ -70,7 +70,7 @@ const demoPhoto = (name: string, category: string) => {
     [/carrot/, "https://assets-a2.kompasiana.com/items/album/2024/09/09/-66de70ca34777c162d578be3.jpg?t=o&v=500"],
     [/basil/, "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A420%2Ccw%3A1080%2Cch%3A1080%2Cq%3A80%2Cw%3A1080/bd6YuKvqhYAs7SLnnomEjf.jpg"],
   ];
-  return photos.find(([pattern]) => pattern.test(key))?.[1] ?? "";
+  return photos.find(([pattern]) => pattern.test(key))?.[1] ?? (category.toLowerCase().includes("seed") ? "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=85" : category.toLowerCase().includes("compost") || category.toLowerCase().includes("medium") ? "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=900&q=85" : "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=900&q=85");
 };
 
 const makeDemoPlant = (
@@ -112,8 +112,8 @@ const demoProductsByFolder: Record<string, Plant[]> = {
     makeDemoPlant("guava", "Thai Guava Sapling", "Fruiting Plants", 299, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=1000&q=85", "A young guava plant for a garden bed or a large outdoor container."),
     makeDemoPlant("chilli", "Green Chilli Plant", "Fruiting Plants", 59, "Outdoor", "Full sun", "https://cf-img-a-in.tosshub.com/sites/visualstory/wp/2025/08/cropped-WhatsApp-Image-2025-08-12-at-64913-PMITG-1755004771783.jpeg?size=%2A%3A900", "A productive kitchen-garden plant for a sunny pot or grow bag."),
     makeDemoPlant("tomato", "Cherry Tomato Plant", "Fruiting Plants", 79, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1660663898041-6caa8907596b?auto=format&fit=crop&fm=jpg&q=85&w=900", "A compact tomato plant for a supported pot or balcony grow bag."),
-    makeDemoPlant("lemon-thai", "Thai Lemon Sapling", "Fruiting Plants", 229, "Outdoor", "Full sun", "photo-1591857177580-dc82b9ac4e1e", "A citrus sapling for a sunny terrace, courtyard or large grow bag."),
-    makeDemoPlant("tomato-cherry", "Cherry Tomato Plant", "Fruiting Plants", 89, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1660663898041-6caa8907596b?auto=format&fit=crop&fm=jpg&q=85&w=900", "A compact fruiting plant for a sunny balcony or kitchen garden."),
+
+
   ],
   "Ornamental Plants": [
     makeDemoPlant("monstera", "Monstera Deliciosa", "Ornamental Plants", 349, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "Bold split leaves make this tropical foliage plant a striking feature."),
@@ -121,7 +121,7 @@ const demoProductsByFolder: Record<string, Plant[]> = {
     makeDemoPlant("croton", "Croton Petra", "Ornamental Plants", 159, "Outdoor", "Bright indirect", "https://assets.wfcdn.com/im/14535603/compr-r85/2460/246037470/OnlinePlantCenter%2BLive%2BFoliage%2BPlant%2Bin%2BPot.jpg", "Colourful foliage brings contrast to patios and bright balconies."),
     makeDemoPlant("syngonium", "Pink Syngonium", "Ornamental Plants", 129, "Indoor", "Medium indirect", "https://www.mashtalegypt.com/media/Syngonium-Red-Heart.jpg", "An easy foliage plant with arrow-shaped leaves and soft colour."),
     makeDemoPlant("monstera-adansonii", "Monstera Adansonii", "Ornamental Plants", 249, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "A tropical climbing foliage plant with distinctive leaf openings."),
-    makeDemoPlant("croton-petra", "Croton Petra", "Ornamental Plants", 169, "Outdoor", "Bright indirect", "https://assets.wfcdn.com/im/14535603/compr-r85/2460/246037470/OnlinePlantCenter%2BLive%2BFoliage%2BPlant%2Bin%2BPot.jpg", "Colourful foliage with vivid green, yellow and orange tones."),
+
   ],
   "Indoor Plants": [
     makeDemoPlant("snake", "Snake Plant", "Indoor Plants", 199, "Indoor", "Low to bright indirect", "photo-1593482892290-f54927ae2b7f", "A resilient upright houseplant that tolerates lower light and missed watering."),
@@ -129,15 +129,15 @@ const demoProductsByFolder: Record<string, Plant[]> = {
     makeDemoPlant("peace-lily", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290", "Elegant green leaves and white blooms for a softly lit room."),
     makeDemoPlant("rubber", "Rubber Plant", "Indoor Plants", 299, "Indoor", "Bright indirect", "photo-1509423350716-97f9360b4e09", "A sculptural indoor plant with broad, glossy leaves."),
     makeDemoPlant("zz-plant", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=1000&q=85", "Glossy upright foliage and low-maintenance care for indoor spaces."),
-    makeDemoPlant("peace-lily-white", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290", "Elegant green leaves and white blooms for a softly lit room."),
+
   ],
   "Succulents": [
     makeDemoPlant("aloe", "Aloe Vera", "Succulents", 79, "Outdoor", "Bright indirect to full sun", "photo-1509423350716-97f9360b4e09", "A hardy succulent that prefers bright light and infrequent watering."),
     makeDemoPlant("jade", "Jade Plant", "Succulents", 99, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=1000&q=85", "A compact succulent with fleshy leaves and a tree-like form."),
     makeDemoPlant("echeveria", "Echeveria", "Succulents", 89, "Outdoor", "Bright light", "photo-1509423350716-97f9360b4e09", "A neat rosette-forming succulent for a bright windowsill."),
     makeDemoPlant("haworthia", "Haworthia", "Succulents", 119, "Indoor", "Bright indirect", "https://plantorbit.com/cdn/shop/files/white-Photoroom_27.webp?v=1754982392", "A small architectural succulent that suits compact spaces."),
-    makeDemoPlant("jade-tree", "Jade Tree", "Succulents", 119, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=1000&q=85", "A compact, tree-form succulent with thick glossy leaves."),
-    makeDemoPlant("echeveria-blue", "Echeveria", "Succulents", 99, "Outdoor", "Bright light", "https://plantorbit.com/cdn/shop/files/white-Photoroom_27.webp?v=1754982392", "A neat rosette-forming succulent for a bright windowsill or patio."),
+
+
   ],
 };
 
@@ -189,7 +189,7 @@ const demoProductsByKind: Record<string, Plant[]> = {
 const uniqueProducts = (items: Plant[]) => {
   const seen = new Set<string>();
   return items.filter((product) => {
-    const key = `${product.productKind || "plant"}|${product.category.trim().toLowerCase()}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
+    const key = `${product.productKind || "plant"}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -204,9 +204,9 @@ export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
     ...demoProductsByKind.compost,
     ...seasonalDemoProducts,
     ...beginnerDemoProducts,
-    makeDemoPlant("mint-beginner", "Mint Plant", "Herb Plants", 49, "Outdoor", "Morning sun / partial shade", "https://images.unsplash.com/photo-1668550243782-08997e258387?auto=format&fit=crop&w=900&q=85", "A forgiving herb that grows well in a container with regular watering."),
+    
   ];
-  return uniqueProducts(allProducts);
+  return uniqueProducts(allProducts).filter((product) => Boolean(product.image));
 }
 
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
@@ -308,7 +308,7 @@ export function Catalog() {
     if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
     if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat(), ...seasonalDemoProducts.filter((p) => p.productKind === "plant"), ...beginnerDemoProducts.filter((p) => p.productKind === "plant")];
     if (kind === "seed") result = [...result, ...seasonalDemoProducts.filter((p) => p.productKind === "seed"), ...beginnerDemoProducts.filter((p) => p.productKind === "seed")];
-    return uniqueProducts(result);
+    return uniqueProducts(result).filter((product) => Boolean(product.image));
   }, [plants, kind, isCuratedCollection, curatedCollection, isSearchResults]);
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
