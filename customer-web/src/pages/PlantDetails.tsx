@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Heart, Minus, Package, Plus, ShieldCheck, ShoppingBag, Sprout, Sun, Truck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { type Plant } from "../data/catalog";
 import { getCatalogSearchProducts } from "./Catalog";
@@ -50,21 +50,15 @@ export function PlantDetails() {
     );
   }
 
-  if (!product) {
-    return (
-      <main className="min-h-[65vh] bg-[#263229] px-5 py-20 text-[#f0eee3]">
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#4a594c] bg-[#2c382f] px-7 py-12 text-center">
-          <Sprout className="mx-auto h-10 w-10 text-[#b7c6ad]" />
-          <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">LAGAO · PRODUCT NOT FOUND</p>
-          <h1 className="mt-3 text-3xl font-semibold">This product isn’t here.</h1>
-          <p className="mt-3 text-sm leading-6 text-[#c7cec1]">The link may be outdated, or this product may no longer be listed.</p>
-          <Link to="/catalog" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#f0eee3] px-5 py-3 text-sm font-bold text-[#263229]">
-            <ArrowLeft className="h-4 w-4" /> Browse the collection
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  useEffect(() => {
+    if (productsReady && !product) {
+      // Replace the invalid product URL instead of showing a dead-end page.
+      // The previous collection/home entry remains in browser history.
+      navigate("/catalog", { replace: true });
+    }
+  }, [productsReady, product, navigate]);
+
+  if (!product) return null;
 
   const price = product.discountPrice ?? product.price;
   const discountPercent = product.discountPrice
