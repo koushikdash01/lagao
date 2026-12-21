@@ -413,7 +413,7 @@ export function Catalog() {
           <div className="space-y-12">
             {(kind === "plant" ? plantFolders : kind === "seed" ? seedFolders : [{ name: "Organic Compost", description: "Soil nourishment and growing mixes.", image: "" }, { name: "Growing Medium", description: "Ready-to-use blends for containers.", image: "" }, { name: "Soil Improvers", description: "Build healthier soil over time.", image: "" }]).map((folder) => {
               const products = collectionProducts.filter((product) => kind === "plant" ? (folder as typeof plantFolders[number]).match(product) : product.category.toLowerCase().includes(folder.name.toLowerCase().replace(" seeds", "")) || (kind === "compost" && (folder.name === "Organic Compost" ? /compost|manure/i.test(product.name) : folder.name === "Growing Medium" ? /mix|medium/i.test(product.name) : /conditioner|soil/i.test(product.name))));
-              return products.length ? <ProductRail key={folder.name} title={folder.name} subtitle={folder.description} products={products} viewAllTo={`/catalog?kind=${kind}`} /> : null;
+              return products.length ? <ProductRail key={folder.name} title={folder.name} subtitle={folder.description} products={products} viewAllTo={`/catalog?kind=${kind}&folder=${encodeURIComponent(folder.name)}`} /> : null;
             })}
           </div>
         )}
@@ -436,7 +436,14 @@ export function Catalog() {
             </div>
 
             {folderProducts.length ? (
-              <ProductRail title={activeFolder ? activeFolder.name : collection.title} subtitle="Scroll to explore the collection." products={folderProducts} viewAllTo={`/catalog?kind=${kind}`} />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+                {folderProducts.map((product) => (
+                  <div key={product.id} className="relative min-w-0">
+                    <PlantCard plant={product} />
+                    {product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="rounded-3xl border border-dashed border-[#566555] bg-[#2c382f] px-6 py-14 text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Sprout className="h-7 w-7" /></span>
