@@ -1,15 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  Clock,
-  Heart,
-  Leaf,
-  Mail,
-  MapPin,
-  PackageCheck,
-  Phone,
-  ShieldCheck,
-  Truck
-} from "lucide-react";
+import { Heart, Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 export function Footer() {
   const policies = [
@@ -71,44 +61,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main Footer Info */}
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          {/* Brand Info */}
-          <div className="max-w-md">
-            <Link to="/" className="inline-flex items-center gap-2">
-              <img
-                src="/logo.png"
-                alt="Lagao.shop"
-                className="h-11 sm:h-13 w-auto brightness-0 invert opacity-90 transition hover:opacity-100"
-              />
-            </Link>
-            <p className="mt-3 text-xs sm:text-sm leading-relaxed text-white/75">
-              Lagao brings curated greens straight to your doorstep with careful packaging, premium nursery quality, and plant care support.
-            </p>
-          </div>
-
-          {/* Contact Details */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap md:flex-col gap-2.5 sm:gap-4 md:gap-2 text-xs text-white/75 bg-white/5 md:bg-transparent p-3.5 sm:p-4 md:p-0 rounded-2xl">
-            <div className="flex items-center gap-2.5">
-              <MapPin className="h-4 w-4 shrink-0 text-leaf-400" />
-              <span>Salt Lake, Sector V, Kolkata, WB 700091</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 shrink-0 text-leaf-400" />
-              <a href="mailto:support@lagao.shop" className="hover:text-white transition">
-                support@lagao.shop
-              </a>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 shrink-0 text-leaf-400" />
-              <a href="tel:+919876543210" className="hover:text-white transition">
-                +91 98765 43210 (9 AM - 9 PM)
-              </a>
-            </div>
-          </div>
-        </div>
-
         {/* Essential Policy Links */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-6 text-xs text-white/70">
           {policies.map((item) => (
@@ -120,28 +73,6 @@ export function Footer() {
               {item.label}
             </Link>
           ))}
-        </div>
-
-        {/* Accepted Payment Methods Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] sm:text-[11px] font-bold text-white/60 uppercase tracking-wider">
-              100% Safe Payments:
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-white/80">
-              <span className="rounded bg-white/10 px-2 py-0.5">UPI</span>
-              <span className="rounded bg-white/10 px-2 py-0.5">Google Pay</span>
-              <span className="rounded bg-white/10 px-2 py-0.5">PhonePe</span>
-              <span className="rounded bg-white/10 px-2 py-0.5">Cards</span>
-              <span className="rounded bg-white/10 px-2 py-0.5">NetBanking</span>
-              <span className="rounded bg-white/10 px-2 py-0.5">COD</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-[11px] text-white/60">
-            <Clock className="h-3.5 w-3.5 text-leaf-400" />
-            <span>Fast Dispatch in 24-48 Hours</span>
-          </div>
         </div>
 
         {/* Bottom Copyright Row */}
