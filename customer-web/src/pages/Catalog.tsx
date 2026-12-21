@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Sprout } from "lucide
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
-import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
 
@@ -47,166 +46,21 @@ const seedFolders = [
   { name: "Leafy Vegetable Seeds", description: "Fresh leafy greens for regular harvests.", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=1000&q=85" },
 ];
 
-const demoPhoto = (name: string, category: string) => {
-  const key = `${name} ${category}`.toLowerCase();
-  const photos: Array<[RegExp, string]> = [
-    [/spinach|palak/, "https://www.osborneseed.com/cdn/shop/files/Spinach_Income_600_X_600_DPI_96_01308f5d-2d67-4bac-b76f-8f4bf7213783.jpg?v=1732555018"],
-    [/coriander|dhaniya/, "https://images.unsplash.com/photo-1723810330043-dd05647294cb?auto=format&fit=crop&w=900&q=85"],
-    [/mint|pudina/, "https://images.unsplash.com/photo-1668550243782-08997e258387?auto=format&fit=crop&w=900&q=85"],
-    [/chilli|chili/, "https://utkarshagro.com/cdn/shop/files/WhatsAppImage2025-01-17at13.20.33.jpg?v=1765451355&width=533"],
-    [/tomato/, "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=900&q=85"],
-    [/vermicompost|cow dung|compost|manure|leaf mould|potting mix|growing medium/, "https://pushtiorganics.com/cdn/shop/files/Vermicompost.jpg?v=1709291231"],
-    [/snake plant|sansevieria/, "https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?auto=format&fit=crop&w=900&q=85"],
-    [/peace lily/, "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290"],
-    [/jade|aloe|echeveria|haworthia|succulent/, "https://images.unsplash.com/photo-1569745358610-b01866003860?auto=format&fit=crop&w=900&q=85"],
-    [/monstera|syngonium|croton|ornamental|rubber plant/, "https://www.jiomart.com/images/product/original/rvrsnr34au/sansar-organics-money-plant-potting-soil-powerful-organic-mixture-for-healthy-overall-growth-of-money-plants-1800-gm-product-images-orvrsnr34au-p609941844-2-202409111129.png?im=Resize%3D%28420%2C420%29"],
-    [/areca|palm/, "https://images.unsplash.com/photo-1604762524889-3e2fcc145683?auto=format&fit=crop&w=900&q=85"],
-    [/jasmine|mogra/, "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp"],
-    [/hibiscus|ixora|marigold|bougainvillea|flower|calendula/, "https://pixahive.com/wp-content/uploads/2020/09/Close-up-of-a-Marigold-Flower-69558-pixahive-1024x768.jpg"],
-    [/lemon|citrus/, "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=85"],
-    [/guava/, "https://cdn.mafrservices.com/pim-content/KEN/media/product/1395/1776787200/1395_main.jpg"],
-    [/pea/, "https://img.feedstrategy.com/files/base/wattglobalmedia/all/image/2019/11/fs.green-pea-seed.png?auto=format%2Ccompress&h=630&q=70&w=1200"],
-    [/radish/, "https://www.gardensonline.com.au/Uploads/Plant/2030/Raphanus-Sativus-6a.jpg"],
-    [/carrot/, "https://assets-a2.kompasiana.com/items/album/2024/09/09/-66de70ca34777c162d578be3.jpg?t=o&v=500"],
-    [/basil/, "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A420%2Ccw%3A1080%2Cch%3A1080%2Cq%3A80%2Cw%3A1080/bd6YuKvqhYAs7SLnnomEjf.jpg"],
-  ];
-  return photos.find(([pattern]) => pattern.test(key))?.[1] ?? (category.toLowerCase().includes("seed") ? "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=85" : category.toLowerCase().includes("compost") || category.toLowerCase().includes("medium") ? "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=900&q=85" : "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=900&q=85");
-};
-
-const makeDemoPlant = (
-  id: string,
-  name: string,
-  category: string,
-  price: number,
-  type: "Indoor" | "Outdoor",
-  sunlight: string,
-  image: string,
-  description: string,
-): Plant => ({
-  id: `demo-${id}`,
-  name,
-  category,
-  price,
-  rating: 4.8,
-  stock: 20,
-  type,
-  sunlight,
-  image: image.startsWith("http") ? image : demoPhoto(name, category),
-  description,
-  productKind: "plant",
-  sku: `DEMO-FOLDER-${id.toUpperCase()}`,
-  unitLabel: "1 plant",
-});
-
-const demoProductsByFolder: Record<string, Plant[]> = {
-  "Flowering Plants": [
-    makeDemoPlant("hibiscus", "Red Hibiscus", "Flowering Plants", 129, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=1000&q=85", "A tropical flowering shrub with bold blooms for a sunny garden."),
-    makeDemoPlant("marigold", "Marigold Plant", "Flowering Plants", 49, "Outdoor", "Full sun", "photo-1508610048659-a06b669e3321", "A cheerful seasonal bloomer for pots, borders and balconies."),
-    makeDemoPlant("jasmine", "Mogra Jasmine", "Flowering Plants", 149, "Outdoor", "Morning sun", "https://flexflora.com/wp-content/uploads/2025/04/mogra.webp", "Fragrant white flowers and compact growth for a bright outdoor corner."),
-    makeDemoPlant("bougainvillea", "Bougainvillea", "Flowering Plants", 179, "Outdoor", "Full sun", "photo-1497250681960-ef046c08a56e", "A sun-loving climber with vivid colour and a naturally spreading habit."),
-    makeDemoPlant("bougainvillea-pink", "Pink Bougainvillea", "Flowering Plants", 179, "Outdoor", "Full sun", "https://file.simpol.co.kr/data/shopimages/product/302418853/202502/003011000000087834.jpg", "A sun-loving climber with vivid papery bracts for walls, fences and large containers."),
-    makeDemoPlant("ixora-dwarf", "Dwarf Ixora", "Flowering Plants", 129, "Outdoor", "Full sun", "https://i.etsystatic.com/15334114/r/il/e64d3b/7859795602/il_1588xN.7859795602_6r0w.jpg", "A compact evergreen shrub with dense clusters of red star-shaped flowers."),
-  ],
-  "Fruiting Plants": [
-    makeDemoPlant("lemon", "Kagzi Lemon", "Fruiting Plants", 249, "Outdoor", "Full sun", "photo-1591857177580-dc82b9ac4e1e", "A compact citrus plant suited to a sunny terrace or courtyard."),
-    makeDemoPlant("guava", "Thai Guava Sapling", "Fruiting Plants", 299, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=1000&q=85", "A young guava plant for a garden bed or a large outdoor container."),
-    makeDemoPlant("chilli", "Green Chilli Plant", "Fruiting Plants", 59, "Outdoor", "Full sun", "https://cf-img-a-in.tosshub.com/sites/visualstory/wp/2025/08/cropped-WhatsApp-Image-2025-08-12-at-64913-PMITG-1755004771783.jpeg?size=%2A%3A900", "A productive kitchen-garden plant for a sunny pot or grow bag."),
-    makeDemoPlant("tomato", "Cherry Tomato Plant", "Fruiting Plants", 79, "Outdoor", "Full sun", "https://images.unsplash.com/photo-1660663898041-6caa8907596b?auto=format&fit=crop&fm=jpg&q=85&w=900", "A compact tomato plant for a supported pot or balcony grow bag."),
-
-
-  ],
-  "Ornamental Plants": [
-    makeDemoPlant("monstera", "Monstera Deliciosa", "Ornamental Plants", 349, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "Bold split leaves make this tropical foliage plant a striking feature."),
-    makeDemoPlant("areca", "Areca Palm", "Ornamental Plants", 299, "Indoor", "Bright filtered", "photo-1604762524889-3e2fcc145683", "A graceful palm that adds height and soft tropical texture."),
-    makeDemoPlant("croton", "Croton Petra", "Ornamental Plants", 159, "Outdoor", "Bright indirect", "https://assets.wfcdn.com/im/14535603/compr-r85/2460/246037470/OnlinePlantCenter%2BLive%2BFoliage%2BPlant%2Bin%2BPot.jpg", "Colourful foliage brings contrast to patios and bright balconies."),
-    makeDemoPlant("syngonium", "Pink Syngonium", "Ornamental Plants", 129, "Indoor", "Medium indirect", "https://www.mashtalegypt.com/media/Syngonium-Red-Heart.jpg", "An easy foliage plant with arrow-shaped leaves and soft colour."),
-    makeDemoPlant("monstera-adansonii", "Monstera Adansonii", "Ornamental Plants", 249, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1000&q=85", "A tropical climbing foliage plant with distinctive leaf openings."),
-
-  ],
-  "Indoor Plants": [
-    makeDemoPlant("snake", "Snake Plant", "Indoor Plants", 199, "Indoor", "Low to bright indirect", "photo-1593482892290-f54927ae2b7f", "A resilient upright houseplant that tolerates lower light and missed watering."),
-    makeDemoPlant("zz", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=1000&q=85", "Glossy upright foliage and low-maintenance care for indoor spaces."),
-    makeDemoPlant("peace-lily", "Peace Lily", "Indoor Plants", 229, "Indoor", "Medium indirect", "https://podandseed.com/cdn/shop/products/spath-peace_1200x1200.jpg?v=1644535290", "Elegant green leaves and white blooms for a softly lit room."),
-    makeDemoPlant("rubber", "Rubber Plant", "Indoor Plants", 299, "Indoor", "Bright indirect", "photo-1509423350716-97f9360b4e09", "A sculptural indoor plant with broad, glossy leaves."),
-    makeDemoPlant("zz-plant", "ZZ Plant", "Indoor Plants", 249, "Indoor", "Low to medium indirect", "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?auto=format&fit=crop&w=1000&q=85", "Glossy upright foliage and low-maintenance care for indoor spaces."),
-
-  ],
-  "Succulents": [
-    makeDemoPlant("aloe", "Aloe Vera", "Succulents", 79, "Outdoor", "Bright indirect to full sun", "photo-1509423350716-97f9360b4e09", "A hardy succulent that prefers bright light and infrequent watering."),
-    makeDemoPlant("jade", "Jade Plant", "Succulents", 99, "Indoor", "Bright indirect", "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=1000&q=85", "A compact succulent with fleshy leaves and a tree-like form."),
-    makeDemoPlant("echeveria", "Echeveria", "Succulents", 89, "Outdoor", "Bright light", "photo-1509423350716-97f9360b4e09", "A neat rosette-forming succulent for a bright windowsill."),
-    makeDemoPlant("haworthia", "Haworthia", "Succulents", 119, "Indoor", "Bright indirect", "https://plantorbit.com/cdn/shop/files/white-Photoroom_27.webp?v=1754982392", "A small architectural succulent that suits compact spaces."),
-
-
-  ],
-};
-
-
-const makeDemoCollectionItem = (
-  id: string,
-  name: string,
-  category: string,
-  price: number,
-  kind: "seed" | "compost",
-  image: string,
-  description: string,
-  unitLabel: string,
-): Plant => ({
-  id: `demo-${kind}-${id}`,
-  name,
-  category,
-  price,
-  rating: 4.8,
-  stock: 20,
-  type: "Outdoor",
-  sunlight: "",
-  image: image.startsWith("http") ? image : demoPhoto(name, category),
-  description,
-  productKind: kind,
-  sku: `DEMO-${kind.toUpperCase()}-${id.toUpperCase()}`,
-  unitLabel,
-});
-
-const demoProductsByKind: Record<string, Plant[]> = {
-  seed: [
-    makeDemoCollectionItem("tomato", "Desi Tomato Seeds", "Vegetable Seeds", 35, "seed", "photo-1592841200221-a6898f307baa", "A kitchen-garden favourite for sunny pots and raised beds.", "1 packet"),
-    makeDemoCollectionItem("green-chilli", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "photo-1563565375-f3fdfdbefa83", "A productive chilli variety for a warm, sunny growing space.", "1 packet"),
-    makeDemoCollectionItem("spinach", "Spinach Seeds", "Leafy Vegetable Seeds", 35, "seed", "photo-1576045057995-568f588f82fb", "Fast-growing leafy greens for regular home harvests.", "1 packet"),
-    makeDemoCollectionItem("coriander", "Coriander Seeds", "Herb Seeds", 30, "seed", "photo-1601493700631-2b16ec4b4716", "A useful kitchen herb that grows well in pots and garden beds.", "1 packet"),
-    makeDemoCollectionItem("spinach-palak", "Palak Seeds", "Leafy Vegetable Seeds", 35, "seed", "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=1000&q=85", "A leafy green for repeated home harvests in cool-season beds and containers.", "1 packet"),
-    makeDemoCollectionItem("green-chilli-packet", "Green Chilli Seeds", "Vegetable Seeds", 25, "seed", "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=900&q=85", "A warm-season kitchen-garden crop for sunny pots and grow bags.", "1 packet"),
-  ],
-  compost: [
-    makeDemoCollectionItem("vermicompost", "Vermicompost", "Organic Compost", 49, "compost", "photo-1589923188900-85dae523342b", "Nutrient-rich organic matter for improving soil structure and plant growth.", "1 kg"),
-    makeDemoCollectionItem("cow-dung", "Cow Dung Compost", "Organic Compost", 39, "compost", "photo-1416879595882-3373a0480b5b", "Well-decomposed organic manure for garden beds and containers.", "1 kg"),
-    makeDemoCollectionItem("potting-mix", "All-purpose Potting Mix", "Growing Medium", 69, "compost", "photo-1585320806297-9794b3e4eeae", "A ready-to-use growing medium for everyday container gardening.", "1 kg"),
-    makeDemoCollectionItem("leaf-compost", "Leaf Compost", "Organic Compost", 45, "compost", "photo-1599685315640-6ec3f3a5a4f7", "Composted leaves that add organic matter and improve soil texture.", "1 kg"),
-    makeDemoCollectionItem("premium-vermicompost", "Premium Vermicompost", "Organic Compost", 69, "compost", "https://gaumaya.com/_astro/packaging_1kg_front_cutout.DAqC5XyK_2wKzGv.webp", "A screened organic amendment for improving soil structure and supporting healthy roots.", "1 kg"),
-    makeDemoCollectionItem("leaf-mould", "Leaf Mould Compost", "Organic Compost", 49, "compost", "https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=900&q=85", "Composted leaf matter for improving texture and moisture retention in potting soil.", "1 kg"),
-  ],
-};
-
 const uniqueProducts = (items: Plant[]) => {
   const seen = new Set<string>();
   return items.filter((product) => {
-    const key = `${product.productKind || "plant"}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
+    if (!product.id || !product.name?.trim()) return false;
+    const key = String(product.id);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 };
 
+// The storefront API is the single source of truth. Never append local demo
+// records here: every visible card must resolve to a real storefront record.
 export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
-  const allProducts = [
-    ...plants,
-    ...Object.values(demoProductsByFolder).flat(),
-    ...demoProductsByKind.seed,
-    ...demoProductsByKind.compost,
-    ...seasonalDemoProducts,
-    ...beginnerDemoProducts,
-    
-  ];
-  return uniqueProducts(allProducts).filter((product) => Boolean(product.image));
+  return uniqueProducts(plants);
 }
 
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
@@ -291,24 +145,17 @@ export function Catalog() {
 
   const activeFolder = isCuratedCollection ? undefined : (kind === "seed" ? seedFolders : plantFolders).find((folder) => folder.name === selectedFolder);
   const collectionProducts = useMemo(() => {
-    if (isSearchResults) {
-      return getCatalogSearchProducts(plants);
-    }
+    const catalogue = getCatalogSearchProducts(plants);
+    if (isSearchResults) return catalogue;
     if (isCuratedCollection) {
-      const uniqueProducts = getCatalogSearchProducts(plants);
-      return uniqueProducts.filter((product) => {
+      return catalogue.filter((product) => {
         if (curatedCollection === "seasonal") {
           return (product.productKind || "plant").toLowerCase() === "compost" || matchesCollectionKeywords(product, seasonalKeywords);
         }
         return ["plant", "seed"].includes((product.productKind || "plant").toLowerCase()) && matchesCollectionKeywords(product, beginnerKeywords);
       });
     }
-
-    let result = plants.filter((p) => (p.productKind || "plant").toLowerCase() === kind);
-    if (kind === "seed" || kind === "compost") result = [...result, ...(demoProductsByKind[kind] || [])];
-    if (kind === "plant") result = [...result, ...Object.values(demoProductsByFolder).flat(), ...seasonalDemoProducts.filter((p) => p.productKind === "plant"), ...beginnerDemoProducts.filter((p) => p.productKind === "plant")];
-    if (kind === "seed") result = [...result, ...seasonalDemoProducts.filter((p) => p.productKind === "seed"), ...beginnerDemoProducts.filter((p) => p.productKind === "seed")];
-    return uniqueProducts(result).filter((product) => Boolean(product.image));
+    return catalogue.filter((product) => (product.productKind || "plant").toLowerCase() === kind);
   }, [plants, kind, isCuratedCollection, curatedCollection, isSearchResults]);
   const folderProducts = useMemo(() => {
     let result = collectionProducts;
