@@ -206,8 +206,8 @@ function formatImageUrl(url: string): string {
   return (
     <>
       <PageHeader
-        title="Plant Management"
-        description="Create, edit, search, and manage live plant inventory in the PostgreSQL database."
+        title="Product Management"
+        description="Create, edit and manage live and demo catalogue products in the database."
         action={
           <Button onClick={() => { resetForm(); setShowAddModal(true); }}>
             <Plus className="mr-2 inline h-4 w-4" />Add Plant
@@ -228,6 +228,7 @@ function formatImageUrl(url: string): string {
               <div>
                 <strong>{plant.name}</strong>
                 <p className="text-xs text-slate-400">{plant.product_kind || "plant"} · {plant.unit_label || "piece"}</p>
+                {plant.sku?.startsWith("DEMO-") && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">Demo product</span>}
                 {plant.scientific_name && <p className="text-xs italic text-slate-400">{plant.scientific_name}</p>}
               </div>
             </div>,
@@ -275,14 +276,14 @@ function formatImageUrl(url: string): string {
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Product Type</label>
                 <select value={productKind} onChange={(e) => setProductKind(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:border-white/15 dark:bg-[#06110a] dark:text-white">
-                  {["plant","seed","pot","soil","fertiliser","tool","accessory","other"].map((kind) => <option key={kind} value={kind}>{kind[0].toUpperCase()+kind.slice(1)}</option>)}
+                  {["plant","seed","compost","pot","soil","fertiliser","tool","accessory","other"].map((kind) => <option key={kind} value={kind}>{kind[0].toUpperCase()+kind.slice(1)}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">SKU (optional)</label><input value={sku} onChange={(e) => setSku(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-white/15 dark:bg-[#06110a] dark:text-white" /></div>
                 <div><label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Sell by</label><input required value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} placeholder="piece, packet, kg, bag" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm dark:border-white/15 dark:bg-[#06110a] dark:text-white" /></div>
               </div>
-              {productKind === "plant" && <>
+              <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Scientific Name</label>
                 <input value={scientificName} onChange={(e) => setScientificName(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. Sansevieria trifasciata" />
@@ -336,7 +337,7 @@ function formatImageUrl(url: string): string {
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Pot Size</label>
                 <input value={potSize} onChange={(e) => setPotSize(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="e.g. 6 inch" />
               </div>
-              </>}
+              </>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 dark:text-slate-300">Image URL</label>
                 <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-leaf-500 dark:border-white/15 dark:bg-[#06110a] dark:text-white" placeholder="https://... or Google Drive link" />
