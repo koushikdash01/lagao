@@ -51,8 +51,14 @@ export function Layout() {
     // Preserve the outgoing history entry, then restore the destination entry.
     scrollPositions.current[activeLocationKey.current] = window.scrollY;
     activeLocationKey.current = location.key;
+    const catalogScrollKey = `lagao:catalog-scroll:${location.pathname}${location.search}`;
+    const savedCatalogScroll = navigationType === "POP"
+      ? sessionStorage.getItem(catalogScrollKey)
+      : null;
     const nextScrollY = navigationType === "POP"
-      ? scrollPositions.current[location.key] ?? 0
+      ? (savedCatalogScroll !== null
+          ? Math.max(0, Number(savedCatalogScroll) || 0)
+          : scrollPositions.current[location.key] ?? 0)
       : 0;
 
     if (navigationType !== "POP" || nextScrollY === 0) {
