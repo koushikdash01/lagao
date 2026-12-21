@@ -54,91 +54,9 @@ router.post("/categories", asyncHandler(async (req, res) => {
 
 // 3. GET /api/demo/plants
 router.get("/plants", asyncHandler(async (_req, res) => {
-  const countRes = await query<{ count: string }>("select count(*) from plants");
-  if (Number(countRes.rows[0].count) === 0) {
-    console.log("Database plants table is empty. Auto-seeding default plants...");
-    const catRes = await query<{ id: string; name: string }>("select id, name from categories");
-    const getCatId = (name: string) => {
-      const match = catRes.rows.find(c => c.name.toLowerCase().includes(name.toLowerCase()));
-      return match ? match.id : catRes.rows[0]?.id;
-    };
-
-    const defaults = [
-      {
-        name: "Snake Plant",
-        category: "Air Purifying Plants",
-        price: 399,
-        discountPrice: 299,
-        stock: 18,
-        type: "indoor",
-        sunlight: "Low to bright indirect",
-        watering: "Every 7-10 days",
-        potSize: "6 inch",
-        image: "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=80&w=900&auto=format&fit=crop",
-        description: "A sculptural, resilient houseplant that forgives missed watering and low light."
-      },
-      {
-        name: "Peace Lily",
-        category: "Flowering Plants",
-        price: 549,
-        discountPrice: 449,
-        stock: 9,
-        type: "indoor",
-        sunlight: "Medium indirect",
-        watering: "Every 7-10 days",
-        potSize: "6 inch",
-        image: "https://images.unsplash.com/photo-1598880940080-ff9a29891b85?q=80&w=900&auto=format&fit=crop",
-        description: "Elegant white blooms and glossy leaves for calm corners and workspaces."
-      },
-      {
-        name: "Jade Plant",
-        category: "Succulents",
-        price: 499,
-        discountPrice: null,
-        stock: 22,
-        type: "indoor",
-        sunlight: "Bright indirect",
-        watering: "Every 10-14 days",
-        potSize: "4 inch",
-        image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?q=80&w=900&auto=format&fit=crop",
-        description: "Glossy succulent leaves, compact growth, and a long-lived tabletop presence."
-      },
-      {
-        name: "Areca Palm",
-        category: "Indoor Plants",
-        price: 899,
-        discountPrice: 749,
-        stock: 5,
-        type: "indoor",
-        sunlight: "Bright filtered",
-        watering: "Every 5-7 days",
-        potSize: "8 inch",
-        image: "https://images.unsplash.com/photo-1604762524889-3e2fcc145683?q=80&w=900&auto=format&fit=crop",
-        description: "A lush palm that softens rooms and adds tropical height without heaviness."
-      }
-    ];
-
-    for (const p of defaults) {
-      const catId = getCatId(p.category);
-      if (catId) {
-        const plantIns = await query<{ id: string }>(
-          `insert into plants
-           (name, category_id, description, price, discount_price, stock_quantity, type,
-            sunlight_requirement, watering_frequency, pot_size, is_featured, status)
-           values ($1,$2,$3,$4,$5,$6,$7::plant_type,$8,$9,$10,true,'available')
-           returning id`,
-          [p.name, catId, p.description, p.price, p.discountPrice, p.stock, p.type, p.sunlight, p.watering, p.potSize]
-        );
-        await query("insert into plant_images (plant_id, image_url, sort_order) values ($1,$2,0)", [
-          plantIns.rows[0].id,
-          p.image
-        ]);
-      }
-    }
-  }
-
   const result = await query(
-    `select p.*, c.name as category_name, (select image_url from plant_images where plant_id = p.id order by sort_order asc limit 1) as image_url
+    `select p.*, c.name as category_name,
+            (select image_url from plant_images where plant_id = p.id order by sort_order asc limit 1) as image_url
      from plants p
      left join categories c on c.id = p.category_id
      order by p.created_at desc`
