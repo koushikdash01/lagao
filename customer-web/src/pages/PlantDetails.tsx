@@ -50,14 +50,8 @@ export function PlantDetails() {
     );
   }
 
-  useEffect(() => {
-    if (productsReady && !product) {
-      // Replace the invalid product URL instead of showing a dead-end page.
-      // The previous collection/home entry remains in browser history.
-      navigate("/catalog", { replace: true });
-    }
-  }, [productsReady, product, navigate]);
-
+  // An unknown or unlisted product has no storefront page. Keep the route
+  // empty rather than redirecting or rendering a not-found screen.
   if (!product) return null;
 
   const price = product.discountPrice ?? product.price;
