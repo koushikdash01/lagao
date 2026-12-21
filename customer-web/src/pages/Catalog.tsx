@@ -340,11 +340,15 @@ export function Catalog() {
   const resetFolder = () => updateParams({ folder: null });
   const goBack = () => {
     if (selectedFolder) {
-      resetFolder();
+      // Returning from a folder should POP to the exact category overview
+      // history entry so the browser restores its previous scroll position.
+      if (location.key !== "default") navigate(-1);
+      else resetFolder();
       return;
     }
     if (selectedCategory) {
-      updateParams({ category: null });
+      if (location.key !== "default") navigate(-1);
+      else updateParams({ category: null });
       return;
     }
     if (isSearchResults) {
