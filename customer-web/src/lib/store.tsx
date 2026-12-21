@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { plants as defaultPlants, categories as defaultCategories, type Plant } from "../data/catalog";
+import { categories as defaultCategories, type Plant } from "../data/catalog";
 import { apiRequest } from "./api";
 
 export type SavedAddress = {
@@ -95,9 +95,7 @@ const defaultAddresses: SavedAddress[] = [
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [plantsState, setPlantsState] = useState<Plant[]>(() =>
-    readCache<Plant[]>(PLANTS_CACHE_KEY, defaultPlants.map((plant) => ({ ...plant, sku: plant.sku || `DEMO-${plant.id}` })))
-  );
+  const [plantsState, setPlantsState] = useState<Plant[]>([]);
   const [productsReady, setProductsReady] = useState(false);
   const [categoriesState, setCategoriesState] = useState<string[]>(() =>
     readCache<string[]>(CATEGORIES_CACHE_KEY, defaultCategories)
@@ -127,27 +125,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const loadPlants = async () => {
     try {
       const res = await apiRequest<{ data: any[] }>("/storefront/plants?limit=100");
-      if (res.data && res.data.length > 0) {
-        const mapped: Plant[] = res.data.map(p => ({
+      const records = Array.isArray(res.data) ? res.data : [];
+      const mapped: Plant[] = records
+        .filter((p) => p?.id !== undefined && p?.id !== null && String(p.name || "").trim())
+        .map((p) => ({
           id: String(p.id),
-          name: p.name,
+          name: String(p.name).trim(),
           category: p.category_name || "Other Greens",
-          price: Number(p.price),
+          price: Number(p.price) || 0,
           discountPrice: p.discount_price ? Number(p.discount_price) : undefined,
-          rating: 4.8,
-          stock: p.stock_quantity,
+          rating: Number(p.rating) || 0,
+          stock: Math.max(0, Number(p.stock_quantity) || 0),
           type: p.type === "outdoor" ? "Outdoor" : "Indoor",
-          sunlight: p.sunlight_requirement || "Low to bright indirect",
-          image: p.image_url || "https://images.unsplash.com/photo-1593482892290-f54927ae2b7f?q=80&w=900&auto=format&fit=crop",
-          description: p.description,
+          sunlight: p.sunlight_requirement || "",
+          image: p.image_url || "",
+          description: p.description || "",
           categoryId: p.category_id,
           productKind: p.product_kind || "plant",
           sku: p.sku || undefined,
           unitLabel: p.unit_label || "piece"
         }));
-        setPlantsState(mapped);
-        writeCache(PLANTS_CACHE_KEY, mapped);
-      }
+      // An empty successful response is authoritative: deleted/unlisted
+      // products must disappear instead of surviving from an old cache.
+      setPlantsState(mapped);
+      writeCache(PLANTS_CACHE_KEY, mapped);
     } catch (e) {
       // Keep the cached or local catalogue visible while the API is unavailable.
       console.error("Failed to refresh products from database", e);
