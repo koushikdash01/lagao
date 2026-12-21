@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Heart, Minus, Package, Plus, ShieldCheck, ShoppingBag, Sprout, Sun, Truck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { type Plant } from "../data/catalog";
 import { getCatalogSearchProducts } from "./Catalog";
