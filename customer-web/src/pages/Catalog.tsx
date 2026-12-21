@@ -471,6 +471,7 @@ export function Catalog() {
 }
 
 function ProductRail({ title, subtitle, products, viewAllTo }: { title: string; subtitle: string; products: Plant[]; viewAllTo?: string }) {
+  const location = useLocation();
   const railRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
