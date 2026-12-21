@@ -5,8 +5,8 @@ import {
 import { Link } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { type Plant } from "../data/catalog";
-import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 import { useStore } from "../lib/store";
+import { getCatalogSearchProducts } from "./Catalog";
 
 const heroSlides = [
   {
@@ -33,17 +33,6 @@ const heroSlides = [
 ];
 
 
-const fillWithDemo = (live: Plant[], demo: Plant[]) => {
-  const combined = [...live.slice(0, 8), ...demo];
-  const seen = new Set<string>();
-  return combined.filter((product) => {
-    const key = `${getKind(product)}|${product.category.trim().toLowerCase()}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).slice(0, 8);
-};
-
 const winterKeywords = [
   "pea", "coriander", "dhaniya", "spinach", "palak", "radish", "mooli", "carrot",
   "beetroot", "cabbage", "cauliflower", "tomato", "fenugreek", "methi", "mustard",
@@ -63,6 +52,7 @@ const matchesName = (product: { name: string }, terms: string[]) => {
 
 export function Home() {
   const { plants } = useStore();
+  const catalogue = getCatalogSearchProducts(plants);
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
@@ -76,13 +66,13 @@ export function Home() {
     setActiveSlide((index + heroSlides.length) % heroSlides.length);
   };
 
-  const seasonalPlantsAndSeeds = plants.filter(
-    (product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, winterKeywords),
+  const seasonalPicks = catalogue.filter(
+    (product) => getKind(product) === "compost" ||
+      (["plant", "seed"].includes(getKind(product)) && matchesName(product, winterKeywords)),
   );
-  const seasonalCompost = plants.filter((product) => getKind(product) === "compost");
-  const seasonalPicks = fillWithDemo([...seasonalPlantsAndSeeds, ...seasonalCompost], seasonalDemoProducts);
-
-  const beginnerPicks = fillWithDemo(plants.filter((product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, beginnerKeywords)), beginnerDemoProducts);
+  const beginnerPicks = catalogue.filter(
+    (product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, beginnerKeywords),
+  );
 
   return (
     <main className="bg-[#263229] text-[#f0eee3]">
