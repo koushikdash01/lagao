@@ -498,7 +498,7 @@ function ProductRail({ title, subtitle, products, viewAllTo }: { title: string; 
     <section className="min-w-0">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div><h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2><p className="mt-1 text-sm text-[#c7cec1]">{subtitle} <span className="text-[#aab5a4]">· {products.length} items</span></p></div>
-        {viewAllTo && <Link to={viewAllTo} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">View full catalog <ArrowRight className="h-4 w-4" /></Link>}
+        {viewAllTo && <Link to={viewAllTo} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">View full category <ArrowRight className="h-4 w-4" /></Link>}
       </div>
       <div className="flex min-w-0 items-stretch gap-2">
         <div className="flex w-10 shrink-0 items-center justify-center">
