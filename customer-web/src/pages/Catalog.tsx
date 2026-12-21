@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
 import { useStore } from "../lib/store";
-import { beginnerDemoProducts, seasonalDemoProducts } from "../data/home-demo-products";
 
 const plantFolders = [
   {
@@ -58,12 +57,10 @@ const uniqueProducts = (items: Plant[]) => {
   });
 };
 
-// Keep temporary demo products visible until real listings replace them.
-// Live API records come first, so a real listing always takes precedence over
-// a same-name demo item. Product detail, search, homepage rails and collections
-// all use this shared catalogue resolver.
+// The database is the only catalogue source. Demo products are ordinary CMS-managed
+// product records, not a second frontend catalogue.
 export function getCatalogSearchProducts(plants: Plant[]): Plant[] {
-  return uniqueProducts([...plants, ...seasonalDemoProducts, ...beginnerDemoProducts]);
+  return uniqueProducts(plants);
 }
 
 const curatedCollectionLabels: Record<string, { title: string; subtitle: string; image: string }> = {
