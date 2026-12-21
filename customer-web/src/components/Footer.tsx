@@ -13,7 +13,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative mt-8 border-t border-leaf-800/40 bg-gradient-to-b from-[#112a19] via-[#0d2214] to-[#07130b] text-white">
+    <footer className="relative mt-0 bg-gradient-to-b from-[#112a19] via-[#0d2214] to-[#07130b] text-white">
       {/* Top Value Badges (Mobile & Desktop) */}
       <div className="border-b border-white/10 bg-black/20">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
@@ -63,7 +63,7 @@ export function Footer() {
 
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         {/* Essential Policy Links */}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs text-white/70">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white/70">
           {policies.map((item) => (
             <Link
               key={item.label}
