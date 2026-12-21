@@ -29,20 +29,68 @@ export function Layout() {
     const saveScrollPosition = () => {
       scrollPositions.current[activeLocationKey.current] = window.scrollY;
     };
+    // Capture the position before React Router processes an internal link.
+    const saveBeforeNavigation = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target as Element | null;
+      const anchor = target?.closest("a[href]");
+      if (!anchor) return;
+      const url = new URL((anchor as HTMLAnchorElement).href, window.location.href);
+      if (url.origin === window.location.origin) saveScrollPosition();
+    };
     window.addEventListener("scroll", saveScrollPosition, { passive: true });
+    document.addEventListener("click", saveBeforeNavigation, true);
 
-    return () => window.removeEventListener("scroll", saveScrollPosition);
+    return () => {
+      window.removeEventListener("scroll", saveScrollPosition);
+      document.removeEventListener("click", saveBeforeNavigation, true);
+    };
   }, []);
 
   useLayoutEffect(() => {
-    // Capture the outgoing entry synchronously before changing the active key.
+    // Preserve the outgoing history entry, then restore the destination entry.
     scrollPositions.current[activeLocationKey.current] = window.scrollY;
     activeLocationKey.current = location.key;
     const nextScrollY = navigationType === "POP"
       ? scrollPositions.current[location.key] ?? 0
       : 0;
 
-    window.scrollTo({ top: nextScrollY, left: 0, behavior: "instant" });
+    if (navigationType !== "POP" || nextScrollY === 0) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      return;
+    }
+
+    // The catalogue may still be loading when POP occurs. Retry after layout
+    // and observe document growth so the saved position is not clamped early.
+    let frame = 0;
+    let attempts = 0;
+    let finished = false;
+    const restore = () => {
+      if (finished) return;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll >= nextScrollY || attempts >= 12) {
+        window.scrollTo({ top: Math.min(nextScrollY, maxScroll), left: 0, behavior: "instant" });
+        if (maxScroll >= nextScrollY || attempts >= 12) {
+          finished = true;
+          observer.disconnect();
+        }
+      } else {
+        attempts += 1;
+        frame = window.requestAnimationFrame(restore);
+      }
+    };
+    const observer = new ResizeObserver(() => {
+      if (!finished) restore();
+    });
+    observer.observe(document.documentElement);
+    observer.observe(document.body);
+    frame = window.requestAnimationFrame(restore);
+
+    return () => {
+      finished = true;
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [location.key, navigationType]);
 
 
