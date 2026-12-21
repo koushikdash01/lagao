@@ -50,7 +50,7 @@ const uniqueProducts = (items: Plant[]) => {
   const seen = new Set<string>();
   return items.filter((product) => {
     if (!product.id || !product.name?.trim()) return false;
-    const key = String(product.id);
+    const key = `${(product.productKind || "plant").toLowerCase()}|${product.name.trim().toLowerCase().replace(/\\s+/g, " ")}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -234,7 +234,7 @@ export function Catalog() {
               <span className="text-xs text-[#c7cec1]">Choose a folder to explore</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {(kind === "seed" ? seedFolders : kind === "plant" ? plantFolders : []).map((folder) => (
+              {(kind === "seed" ? seedFolders : kind === "plant" ? plantFolders : []).filter((folder) => (folderCounts[folder.name] || 0) > 0).map((folder) => (
                 <button
                   key={folder.name}
                   type="button"
