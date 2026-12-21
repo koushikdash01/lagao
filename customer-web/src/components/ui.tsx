@@ -290,7 +290,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
         </div>
 
         <div className="mt-auto flex min-h-[44px] items-center justify-between gap-1.5 border-t border-stone-100 pt-2 dark:border-white/5">
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <span className="text-xs sm:text-sm md:text-base font-extrabold text-stone-900 dark:text-white">
               ₹{plant.discountPrice ?? plant.price}
             </span>
@@ -299,6 +299,9 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
                 ₹{plant.price}
               </span>
             ) : null}
+            <span className={clsx("mt-0.5 text-[9px] font-bold", plant.stock > 0 ? "text-emerald-700" : "text-red-600")}>
+              {plant.stock > 0 ? "In stock" : "Out of stock"}
+            </span>
           </div>
 
           <div className="w-16 sm:w-20 md:w-24">
@@ -334,7 +337,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
                     : "border-leaf-600 bg-leaf-50 text-leaf-700 hover:bg-leaf-600 hover:text-white dark:bg-leaf-950/40 dark:text-leaf-300 dark:hover:bg-leaf-600 dark:hover:text-white"
                 )}
               >
-                Add
+                {plant.stock > 0 ? "Add" : "Out of stock"}
               </button>
             )}
           </div>
