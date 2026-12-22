@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
-import { CatalogueCategoriesPage, CatalogueProductsPage } from "./pages/CatalogueManagement";
+import { CatalogueProductsPage } from "./pages/CatalogueManagement";
 import {
   AnalyticsPage,
   BannersPage,
@@ -45,7 +45,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/plants" element={<CatalogueProductsPage />} />
-        <Route path="/categories" element={<CatalogueCategoriesPage />} />
+        <Route path="/categories" element={<Navigate to="/plants" replace />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/customers" element={<CustomersPage />} />
