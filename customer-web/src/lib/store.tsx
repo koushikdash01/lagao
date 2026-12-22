@@ -107,7 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         const saved = localStorage.getItem("lagao_saved_addresses");
         if (saved) return JSON.parse(saved);
-      } catch (e) {}
+      } catch { /* Keep the in-memory address list when browser storage is unavailable. */ }
     }
     return defaultAddresses;
   });
@@ -119,7 +119,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       localStorage.setItem("lagao_saved_addresses", JSON.stringify(addresses));
-    } catch (e) {}
+    } catch { /* Browser storage is optional; the in-memory state remains usable. */ }
   }, [addresses]);
 
   const loadPlants = async () => {
@@ -143,7 +143,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           categoryId: p.category_id,
           productKind: p.product_kind || "plant",
           sku: p.sku || undefined,
-          unitLabel: p.unit_label || "piece"
+          unitLabel: p.unit_label || "piece",
+          galleryImages: Array.isArray(p.gallery_images) ? p.gallery_images.filter((url: string) => url && url !== (p.image_url || "")) : [],
+          isFeatured: !!p.is_featured,
+          isSeasonal: !!p.is_seasonal,
+          isBeginnerFriendly: !!p.is_beginner_friendly,
+          isPublished: p.is_published !== false,
+          sortOrder: Number(p.sort_order) || 0,
+          groupName: p.group_name || ""
         }));
       // An empty successful response is authoritative: deleted/unlisted
       // products must disappear instead of surviving from an old cache.

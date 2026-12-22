@@ -1,254 +1,65 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight, Leaf, ChevronLeft, ChevronRight,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PlantCard } from "../components/ui";
 import { type Plant } from "../data/catalog";
+import { apiRequest } from "../lib/api";
 import { useStore } from "../lib/store";
-import { getCatalogSearchProducts } from "./Catalog";
 
-const heroSlides = [
-  {
-    name: "Plants",
-    kind: "plant",
-    title: "A little more green. A lot more life.",
-    detail: "Find plants for your home, balcony and garden.",
-    image: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=90&w=2200&auto=format&fit=crop",
-  },
-  {
-    name: "Seeds",
-    kind: "seed",
-    title: "Every garden begins somewhere.",
-    detail: "Start small, sow a seed and see where it takes you.",
-    image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=90&w=2200&auto=format&fit=crop",
-  },
-  {
-    name: "Compost",
-    kind: "compost",
-    title: "Better soil. Healthier growing.",
-    detail: "Give your plants the care that begins beneath the surface.",
-    image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=90&w=2200&auto=format&fit=crop",
-  },
+const fallbackSlides = [
+  { id: "plants", name: "Plants", kind: "plant", title: "A little more green. A lot more life.", detail: "Find plants for your home, balcony and garden.", image: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=90&w=2200&auto=format&fit=crop", buttonLabel: "Shop Plants", isActive: true },
+  { id: "seeds", name: "Seeds", kind: "seed", title: "Every garden begins somewhere.", detail: "Start small, sow a seed and see where it takes you.", image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=90&w=2200&auto=format&fit=crop", buttonLabel: "Shop Seeds", isActive: true },
+  { id: "compost", name: "Compost", kind: "compost", title: "Better soil. Healthier growing.", detail: "Give your plants the care that begins beneath the surface.", image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=90&w=2200&auto=format&fit=crop", buttonLabel: "Shop Compost", isActive: true },
 ];
-
-
-const winterKeywords = [
-  "pea", "coriander", "dhaniya", "spinach", "palak", "radish", "mooli", "carrot",
-  "beetroot", "cabbage", "cauliflower", "tomato", "fenugreek", "methi", "mustard",
-  "marigold", "petunia", "calendula", "chrysanthemum", "lettuce", "broccoli",
-];
-
-const beginnerKeywords = [
-  "chilli", "chili", "snake plant", "basil", "tulsi", "mint", "pudina",
-  "aloe", "money plant", "pothos", "spinach", "radish", "coriander",
-];
-
-const getKind = (product: { productKind?: string }) => (product.productKind || "plant").toLowerCase();
-const matchesName = (product: { name: string }, terms: string[]) => {
-  const name = ` ${product.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
-  return terms.some((term) => name.includes(` ${term} `));
+const fallbackSections = {
+  seasonal: { eyebrow: "For this season · West Bengal", title: "In season, right now.", subtitle: "Seasonal plants, seeds and growing essentials.", enabled: true },
+  beginner: { eyebrow: "Easy does it", title: "Easy for beginners.", subtitle: "Approachable plants and seeds for your first windowsill, balcony or garden bed.", enabled: true },
+  categories: { eyebrow: "Explore the catalogue", title: "Shop by category.", subtitle: "Go straight to the collection you're looking for.", enabled: true },
+  garden: { eyebrow: "A little more personal", title: "From our garden to yours.", subtitle: "Lagao grows from a real garden in Bankura. Some things are grown here, some are carefully sourced, and everything is chosen with growing in mind.", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=90&w=1800&auto=format&fit=crop", enabled: true },
 };
+const groupFallbacks: Record<string,string> = {
+  plants: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=85&w=900&auto=format&fit=crop",
+  seeds: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=85&w=900&auto=format&fit=crop",
+  compost: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=85&w=900&auto=format&fit=crop",
+};
+
+function ProductSection({ eyebrow,title,subtitle,products,link,linkLabel,emptyMessage }: { eyebrow:string;title:string;subtitle:string;products:Plant[];link:string;linkLabel:string;emptyMessage:string }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [canLeft,setCanLeft]=useState(false),[canRight,setCanRight]=useState(false);
+  const sync=()=>{const el=rail.current;if(!el)return;setCanLeft(el.scrollLeft>4);setCanRight(el.scrollLeft+el.clientWidth<el.scrollWidth-4);};
+  useEffect(()=>{sync();const el=rail.current;if(!el)return;el.addEventListener("scroll",sync,{passive:true});const observer=new ResizeObserver(sync);observer.observe(el);return()=>{el.removeEventListener("scroll",sync);observer.disconnect();};},[products.length]);
+  const move=(direction:number)=>rail.current?.scrollBy({left:direction*Math.max(260,(rail.current?.clientWidth||900)*0.78),behavior:"smooth"});
+  return <section className="mx-auto max-w-[1440px] px-5 py-9 sm:px-8 lg:px-12 lg:py-12">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">{eyebrow}</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2><p className="mt-3 text-sm leading-6 text-[#c7cec1]">{subtitle}</p></div><div className="flex items-center gap-3"><Link to={link} className="text-xs font-bold text-[#d5dfca] hover:text-white">{linkLabel} <span aria-hidden>→</span></Link><div className="hidden gap-2 sm:flex"><button type="button" aria-label="Scroll products left" onClick={()=>move(-1)} disabled={!canLeft} className="grid h-10 w-10 place-items-center rounded-full border border-[#566456] text-white disabled:opacity-25"><ChevronLeft className="h-4 w-4"/></button><button type="button" aria-label="Scroll products right" onClick={()=>move(1)} disabled={!canRight} className="grid h-10 w-10 place-items-center rounded-full border border-[#566456] text-white disabled:opacity-25"><ChevronRight className="h-4 w-4"/></button></div></div></div>
+    {products.length ? <div ref={rail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{products.map(product=><div key={product.id} className="w-[210px] shrink-0 snap-start sm:w-[240px]"><PlantCard plant={product}/></div>)}</div> : <p className="rounded-2xl border border-[#4a594c] bg-[#2c382f] px-5 py-8 text-sm text-[#c7cec1]">{emptyMessage}</p>}
+  </section>;
+}
 
 export function Home() {
   const { plants } = useStore();
-  const catalogue = getCatalogSearchProducts(plants);
-  const [activeSlide, setActiveSlide] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % heroSlides.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const showSlide = (index: number) => {
-    setActiveSlide((index + heroSlides.length) % heroSlides.length);
-  };
-
-  const seasonalPicks = catalogue.filter(
-    (product) => getKind(product) === "compost" ||
-      (["plant", "seed"].includes(getKind(product)) && matchesName(product, winterKeywords)),
-  );
-  const beginnerPicks = catalogue.filter(
-    (product) => ["plant", "seed"].includes(getKind(product)) && matchesName(product, beginnerKeywords),
-  );
-
-  return (
-    <main className="bg-[#263229] text-[#f0eee3]">
-      {/* 1. Rotating category hero */}
-      <section id="shop" aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-7 lg:px-12 lg:py-8">
-        <div className="relative isolate h-[370px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[420px] sm:rounded-[1.75rem] lg:h-[460px]">
-        {heroSlides.map((slide, index) => (
-          <div
-            key={slide.kind}
-            aria-hidden={activeSlide !== index}
-            className={`absolute inset-0 transition-opacity duration-1000 ${activeSlide === index ? "z-0 opacity-100" : "pointer-events-none z-[-1] opacity-0"}`}
-          >
-            <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/85 via-[#101b14]/50 to-[#101b14]/15" />
-          </div>
-        ))}
-        <div className="relative z-10 flex h-full items-center px-6 sm:px-10 lg:px-14">
-          <div className="max-w-[620px] text-white">
-            <h1 className="max-w-[560px] text-[2rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.75rem] lg:text-[3.1rem]">
-              {heroSlides[activeSlide].title}
-            </h1>
-            <Link
-              to={`/catalog?kind=${heroSlides[activeSlide].kind}`}
-              className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#29372d] transition hover:bg-white sm:mt-7 sm:px-6"
-            >
-              Shop {heroSlides[activeSlide].name} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between sm:bottom-5 sm:left-8 sm:right-8 lg:left-9 lg:right-9">
-          <div className="flex items-center gap-2" aria-label="Choose hero category">
-            {heroSlides.map((slide, index) => (
-              <button
-                key={slide.kind}
-                type="button"
-                aria-label={`Show ${slide.name}`}
-                aria-current={activeSlide === index ? "true" : undefined}
-                onClick={() => showSlide(index)}
-                className={`h-1.5 rounded-full transition-all ${activeSlide === index ? "w-12 bg-white" : "w-6 bg-white/45 hover:bg-white/75"}`}
-              />
-            ))}
-            <span className="ml-3 text-xs font-medium tracking-[0.16em] text-white/75">0{activeSlide + 1} / 03</span>
-          </div>
-          <div className="flex gap-2">
-            <button type="button" aria-label="Previous category" onClick={() => showSlide(activeSlide - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" aria-label="Next category" onClick={() => showSlide(activeSlide + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronRight className="h-5 w-5" /></button>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* 2. Current-season selection */}
-      <ProductSection
-        compactTop
-        eyebrow="For this season · West Bengal"
-        title="In season, right now."
-        subtitle="Winter-friendly plants and seeds, alongside compost for preparing and feeding your soil."
-        products={seasonalPicks}
-        link="/catalog?collection=seasonal"
-        linkLabel="Browse the collection"
-        emptyMessage="Seasonal products are being added to the catalogue. Check back as the winter collection takes shape."
-      />
-
-      {/* 3. Beginner-friendly selection */}
-      <ProductSection
-        eyebrow="Easy does it"
-        title="Easy for beginners."
-        subtitle="Approachable plants and seeds for your first windowsill, balcony or garden bed."
-        products={beginnerPicks}
-        link="/catalog?collection=beginner"
-        linkLabel="Browse beginner-friendly picks"
-        emptyMessage="Beginner-friendly picks will appear here as these products are added to the catalogue."
-      />
-
-      {/* 4. Browse the full collection by category */}
-      <section className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">Explore the catalogue</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Shop by category.</h2>
-          <p className="mt-3 text-sm leading-6 text-[#c7cec1]">Go straight to the collection you're looking for.</p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-3">
-          {heroSlides.map((category) => (
-            <Link key={category.kind} to={`/catalog?kind=${category.kind}`} className="group overflow-hidden rounded-2xl border border-[#4a594c] bg-[#2c382f] transition hover:-translate-y-1 hover:border-[#9cac91] hover:shadow-[0_18px_40px_rgba(0,0,0,0.2)]">
-              <div className="relative h-40 overflow-hidden sm:h-44">
-                <img src={category.image} alt={`${category.name} collection preview`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#17251b]/55 to-transparent" />
-                <span className="absolute bottom-3 left-4 rounded-full bg-[#17251b]/75 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">Demo photo</span>
-              </div>
-              <div className="flex min-h-[148px] items-center justify-between gap-4 p-5 sm:p-6">
-                <div>
-                  <h3 className="text-2xl font-semibold">{category.name}</h3>
-                  <p className="mt-1 text-sm leading-5 text-[#c7cec1]">{category.detail}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#d5dfca]">Browse {category.name} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
-                </div>
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#405344] text-[#e0e8d8]"><Leaf className="h-5 w-5" /></span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. From our garden */}
-      <section className="border-y border-[#435144] bg-[#202d24] py-8 lg:py-10">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-12">
-          <div className="group relative min-h-[320px] overflow-hidden rounded-[1.5rem] bg-[#29372d] shadow-[0_18px_45px_rgba(0,0,0,0.18)] sm:min-h-[360px]">
-            <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=90&w=1400&auto=format&fit=crop" alt="A gardener tending a lush growing space" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#142018]/90 via-[#142018]/20 to-[#142018]/15" />
-            <div className="absolute left-6 top-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-white"><Leaf className="h-4 w-4" /> From our garden</div>
-            <span className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/25 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">Demo photo</span>
-            <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
-              <p className="max-w-lg text-sm leading-6 text-white/90">A glimpse of the growing, tending and everyday work behind a small nursery. Our own garden photographs will replace this illustrative image.</p>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/75">Illustrative garden image · Bankura, West Bengal</p>
-            </div>
-          </div>
-          <div className="max-w-2xl lg:pl-8">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">A nursery with roots</p>
-            <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">A small garden, growing into something bigger.</h2>
-            <p className="mt-5 text-base leading-7 text-[#c7cec1]">Lagao is built around the everyday work of growing things. We'll share what we're planting, what we're learning and the small changes happening in our garden — alongside a useful, honest catalogue for yours.</p>
-            <p className="mt-5 text-sm font-semibold text-[#d5dfca]">From our garden to yours.</p>
-            <Link to="/about" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#c3d0b8] hover:text-white">A little more about Lagao <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  );
-}
-
-function ProductSection({
-  eyebrow, title, subtitle, products, link, linkLabel, emptyMessage, compactTop = false,
-}: {
-  eyebrow: string; title: string; subtitle: string; products: Plant[]; link: string; linkLabel: string; emptyMessage: string; compactTop?: boolean;
-}) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const updateEdges = () => {
-    const rail = railRef.current;
-    if (!rail) return;
-    setCanScrollLeft(rail.scrollLeft > 4);
-    setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
-  };
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    updateEdges();
-    rail.addEventListener("scroll", updateEdges, { passive: true });
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(rail);
-    return () => { rail.removeEventListener("scroll", updateEdges); observer.disconnect(); };
-  }, [products.length]);
-  const scroll = (direction: "left" | "right") => { const rail = railRef.current; if (rail) rail.scrollBy({ left: direction === "left" ? -rail.clientWidth * 0.85 : rail.clientWidth * 0.85, behavior: "smooth" }); };
-  const arrowClass = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#647365] bg-[#263229]/95 text-[#f0eee3] shadow-lg backdrop-blur transition hover:bg-[#dce6d4] hover:text-[#263229]";
-  return (
-    <section className={`bg-[#2c382f] ${compactTop ? "pt-10 pb-8 lg:pt-12 lg:pb-10" : "py-8 lg:py-10"}`}>
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#aab5a4]">{eyebrow}</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm text-[#c7cec1]">{subtitle}</p></div>
-          <Link to={link} className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#c3d0b8] hover:text-white">{linkLabel} <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-        {products.length > 0 ? (
-          <div className="flex min-w-0 items-stretch gap-2">
-            <div className="flex w-10 shrink-0 items-center justify-center">
-              {canScrollLeft && <button type="button" aria-label={`Scroll ${title} left`} onClick={() => scroll("left")} className={arrowClass}><ChevronLeft className="h-5 w-5" /></button>}
-            </div>
-            <div ref={railRef} className="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-1 pb-3 [scrollbar-width:thin] [scrollbar-color:#647365_transparent]">
-              {products.map((product) => <div key={product.id} className="relative w-[220px] shrink-0 snap-start sm:w-[250px] lg:w-[270px]"><PlantCard plant={product} />{product.sku?.startsWith("DEMO-") && <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-[#f6f5f1]/95 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#29372d] shadow">Demo</span>}</div>)}
-            </div>
-            <div className="flex w-10 shrink-0 items-center justify-center">
-              {canScrollRight && <button type="button" aria-label={`Scroll ${title} right`} onClick={() => scroll("right")} className={arrowClass}><ChevronRight className="h-5 w-5" /></button>}
-            </div>
-          </div>
-        ) : <div className="rounded-2xl border border-dashed border-[#526153] bg-[#263229]/60 px-5 py-7 text-sm text-[#c7cec1]">{emptyMessage}<Link to="/catalog" className="ml-2 inline-flex items-center gap-1 font-semibold text-[#d6e0cd] hover:text-white">Browse the catalogue <ArrowRight className="h-3.5 w-3.5" /></Link></div>}
-      </div>
-    </section>
-  );
+  const [content,setContent]=useState<any>({heroSlides:fallbackSlides,sections:fallbackSections});
+  const [groups,setGroups]=useState<any[]>([]);
+  const [activeSlide,setActiveSlide]=useState(0);
+  const activeSlides=(content.heroSlides||fallbackSlides).filter((slide:any)=>slide.isActive!==false).sort((a:any,b:any)=>(a.sortOrder||0)-(b.sortOrder||0));
+  const slides=activeSlides.length?activeSlides:fallbackSlides;
+  const sections={...fallbackSections,...(content.sections||{})};
+  const catalogue=useMemo(()=>{const seen=new Set<string>();return plants.filter(p=>{if(p.isPublished===false)return false;const key=(p.productKind||"plant").toLowerCase()+"|"+p.name.trim().toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});},[plants]);
+  const seasonal=useMemo(()=>catalogue.filter(p=>p.isSeasonal),[catalogue]);
+  const beginner=useMemo(()=>catalogue.filter(p=>p.isBeginnerFriendly),[catalogue]);
+  useEffect(()=>{let active=true;Promise.all([apiRequest<{data:any}>("/storefront/content/home"),apiRequest<{data:{groups:any[]}}>("/storefront/catalogue")]).then(([home,catalogueData])=>{if(!active)return;if(home.data)setContent(home.data);setGroups(catalogueData.data?.groups||[]);}).catch(()=>{});return()=>{active=false;};},[]);
+  useEffect(()=>{if(slides.length<2)return;const timer=window.setInterval(()=>setActiveSlide(v=>(v+1)%slides.length),5500);return()=>window.clearInterval(timer);},[slides.length]);
+  useEffect(()=>{if(activeSlide>=slides.length)setActiveSlide(0);},[slides.length,activeSlide]);
+  const slide=slides[activeSlide]||fallbackSlides[0];
+  const shopLink=(kind:string)=>"/catalog?kind="+encodeURIComponent(kind);
+  return <main className="bg-[#263229] text-[#f0eee3]">
+    <section aria-label="Shop plants, seeds and compost" className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-7 lg:px-12 lg:py-8"><div className="relative isolate h-[370px] overflow-hidden rounded-2xl bg-[#17251b] shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:h-[420px] sm:rounded-[1.75rem] lg:h-[460px]">
+      {slides.map((item:any,index:number)=><div key={item.id||index} aria-hidden={activeSlide!==index} className={"absolute inset-0 transition-opacity duration-1000 "+(activeSlide===index?"z-0 opacity-100":"pointer-events-none z-[-1] opacity-0")}><img src={item.image||groupFallbacks[item.kind]||groupFallbacks.plants} alt="" className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/85 via-[#101b14]/50 to-[#101b14]/15"/></div>)}
+      <div className="relative z-10 flex h-full items-center px-6 sm:px-10 lg:px-14"><div className="max-w-[620px] text-white"><h1 className="max-w-[560px] text-[2rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.75rem] lg:text-[3.1rem]">{slide.title}</h1><p className="mt-4 max-w-lg text-sm leading-6 text-white/80 sm:text-base">{slide.detail}</p><Link to={shopLink(slide.kind)} className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-[#f6f5f1] px-5 py-2.5 text-sm font-bold text-[#29372d] transition hover:bg-white sm:mt-7 sm:px-6">{slide.buttonLabel||("Shop "+slide.name)}<ArrowRight className="h-4 w-4"/></Link></div></div>
+      <div className="absolute bottom-4 left-5 right-5 z-20 flex items-center justify-between sm:bottom-5 sm:left-8 sm:right-8 lg:left-9 lg:right-9"><div className="flex items-center gap-2">{slides.map((item:any,index:number)=><button key={item.id||index} type="button" aria-label={"Show "+item.name} aria-current={activeSlide===index?"true":undefined} onClick={()=>setActiveSlide(index)} className={"h-1.5 rounded-full transition-all "+(activeSlide===index?"w-12 bg-white":"w-6 bg-white/45 hover:bg-white/75")}/>) }<span className="ml-3 text-xs font-medium tracking-[0.16em] text-white/75">0{activeSlide+1} / {String(slides.length).padStart(2,"0")}</span></div><div className="flex gap-2"><button type="button" aria-label="Previous category" onClick={()=>setActiveSlide(v=>(v-1+slides.length)%slides.length)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronLeft className="h-5 w-5"/></button><button type="button" aria-label="Next category" onClick={()=>setActiveSlide(v=>(v+1)%slides.length)} className="grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#263229]"><ChevronRight className="h-5 w-5"/></button></div></div>
+    </div></section>
+    {sections.seasonal.enabled!==false&&seasonal.length>0&&<ProductSection eyebrow={sections.seasonal.eyebrow} title={sections.seasonal.title} subtitle={sections.seasonal.subtitle} products={seasonal} link="/catalog?collection=seasonal" linkLabel="Browse the collection" emptyMessage="Seasonal products will appear here when you mark them in Product Management."/>}
+    {sections.beginner.enabled!==false&&beginner.length>0&&<ProductSection eyebrow={sections.beginner.eyebrow} title={sections.beginner.title} subtitle={sections.beginner.subtitle} products={beginner} link="/catalog?collection=beginner" linkLabel="Browse beginner-friendly picks" emptyMessage="Beginner-friendly products will appear here when you mark them in Product Management."/>}
+    {sections.categories.enabled!==false&&<section className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10"><div className="mb-8 max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aab5a4]">{sections.categories.eyebrow}</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{sections.categories.title}</h2><p className="mt-3 text-sm leading-6 text-[#c7cec1]">{sections.categories.subtitle}</p></div><div className="grid gap-5 sm:grid-cols-3">{groups.map((group:any)=>{const slug=group.name.toLowerCase().replace(/s$/,"");const image=group.image_url||groupFallbacks[slug]||groupFallbacks.plants;return <Link key={group.id} to={shopLink(slug)} className="group overflow-hidden rounded-2xl border border-[#4a594c] bg-[#2c382f] transition hover:-translate-y-1 hover:border-[#9cac91] hover:shadow-[0_18px_40px_rgba(0,0,0,0.2)]"><div className="relative h-40 overflow-hidden sm:h-44"><img src={image} alt={group.name+" collection preview"} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/></div><div className="flex min-h-[148px] items-center justify-between gap-4 p-5 sm:p-6"><div><h3 className="text-2xl font-semibold">{group.name}</h3><p className="mt-1 text-sm leading-5 text-[#c7cec1]">{group.description||"Browse the "+group.name.toLowerCase()+" collection."}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#d5dfca]">Browse {group.name}<ArrowRight className="h-4 w-4"/></span></div></div></Link>;})}</div></section>}
+    {sections.garden.enabled!==false&&<section className="mx-auto max-w-[1440px] px-5 pb-14 pt-8 sm:px-8 lg:px-12 lg:pb-20"><div className="grid overflow-hidden rounded-2xl border border-[#4a594c] bg-[#2c382f] md:grid-cols-2"><div className="relative min-h-[250px] md:min-h-[360px]"><img src={sections.garden.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover"/></div><div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#aab5a4]">{sections.garden.eyebrow}</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{sections.garden.title}</h2><p className="mt-4 text-sm leading-7 text-[#c7cec1]">{sections.garden.subtitle}</p><Link to="/about" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#d5dfca]">A little more about Lagao<ArrowRight className="h-4 w-4"/></Link></div></div></section>}
+  </main>;
 }

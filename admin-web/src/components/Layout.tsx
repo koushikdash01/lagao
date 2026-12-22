@@ -14,9 +14,10 @@ import {
   Star,
   Sun,
   Users,
-  Image as ImageIcon,
   ShieldCheck,
   ExternalLink,
+  PanelsTopLeft,
+  BookOpen,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
@@ -27,6 +28,13 @@ const navSections = [
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard },
       { to: "/analytics", label: "Analytics & Growth", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "STOREFRONT",
+    items: [
+      { to: "/homepage", label: "Homepage Editor", icon: PanelsTopLeft },
+      { to: "/about", label: "About Lagao", icon: BookOpen },
     ],
   },
   {
@@ -47,7 +55,6 @@ const navSections = [
     title: "PROMOTIONS",
     items: [
       { to: "/coupons", label: "Discount Coupons", icon: Percent },
-      { to: "/banners", label: "Hero Banners", icon: ImageIcon },
     ],
   },
 ];

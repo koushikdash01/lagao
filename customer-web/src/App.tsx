@@ -9,6 +9,7 @@ import { Checkout } from "./pages/Checkout";
 import { AuthPage } from "./pages/Auth";
 import { Notifications, Orders, Profile, Recommendations, Wishlist } from "./pages/Account";
 import { StaticPage } from "./pages/StaticPages";
+import { About } from "./pages/About";
 
 export default function App() {
   return (
@@ -30,7 +31,7 @@ export default function App() {
           <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
           <Route path="/reset-password" element={<AuthPage mode="reset" />} />
           <Route path="/verify-email" element={<AuthPage mode="verify" />} />
-          <Route path="/about" element={<StaticPage slug="about" />} />
+          <Route path="/about" element={<About />} />
           <Route path="/contact" element={<StaticPage slug="contact" />} />
           <Route path="/faqs" element={<StaticPage slug="faqs" />} />
           <Route path="/pages/:slug" element={<PolicyRoute />} />

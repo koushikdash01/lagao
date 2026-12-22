@@ -8,7 +8,7 @@ export function Footer() {
     { label: "Privacy Policy", path: "/pages/privacy-policy" },
     { label: "Terms and Conditions", path: "/pages/terms-and-conditions" },
     { label: "Contact Us", path: "/contact" },
-    { label: "About Us", path: "/about" },
+    { label: "A Little More About Lagao", path: "/about" },
     { label: "FAQs", path: "/faqs" }
   ];
 

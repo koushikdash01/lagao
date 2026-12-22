@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { CatalogueProductsPage } from "./pages/CatalogueManagement";
+import { AboutPageEditor, HomePageEditor } from "./pages/StorefrontContent";
 import { AnalyticsPage, BannersPage, CouponsPage, CustomersPage, OrdersPage, ReviewsPage } from "./pages/ManagementPages";
 import { apiRequest } from "./lib/api";
 
@@ -54,6 +55,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/plants" element={<CatalogueProductsPage />} />
+        <Route path="/homepage" element={<HomePageEditor />} />
+        <Route path="/about" element={<AboutPageEditor />} />
         <Route path="/categories" element={<Navigate to="/plants" replace />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/customers" element={<CustomersPage />} />

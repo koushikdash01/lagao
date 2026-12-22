@@ -2,78 +2,74 @@ import { Router } from "express";
 import { query } from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { getPagination } from "../utils/pagination.js";
+import { defaultHomeContent, defaultAboutContent, ensureStorefrontCms } from "./siteContent.js";
 
 const router = Router();
 
-router.get("/homepage", asyncHandler(async (_req, res) => {
-  const [featured, bestSellers, categories, banners] = await Promise.all([
-    query("select * from plants where is_featured=true and status='available' order by created_at desc limit 8"),
-    query("select * from plants where status='available' order by stock_quantity asc limit 8"),
-    query("select * from categories where status='active' order by name"),
-    query("select * from banners where is_active=true order by sort_order asc limit 5"),
+router.get("/content/:key", asyncHandler(async (req, res) => {
+  await ensureStorefrontCms();
+  const result = await query("select content_json from site_content where content_key=$1", [req.params.key]);
+  const fallback = req.params.key === "about" ? defaultAboutContent : req.params.key === "home" ? defaultHomeContent : null;
+  res.json({ data: result.rows[0]?.content_json ?? fallback });
+}));
+
+router.get("/pages/:slug", asyncHandler(async (req, res) => {
+  await ensureStorefrontCms();
+  const result = await query("select content_json from site_content where content_key=$1", [req.params.slug]);
+  res.json({ data: result.rows[0]?.content_json ?? null });
+}));
+
+router.get("/catalogue", asyncHandler(async (_req, res) => {
+  await ensureStorefrontCms();
+  const [groups, categories] = await Promise.all([
+    query("select g.*, count(distinct c.id)::int as category_count from catalogue_groups g left join categories c on c.group_id=g.id and c.status='active' where g.status='active' group by g.id order by g.sort_order,g.name"),
+    query("select c.*, g.name as group_name from categories c left join catalogue_groups g on g.id=c.group_id where c.status='active' order by c.sort_order,c.name")
   ]);
-  res.json({
-    hero: {
-      title: "Bring nature home",
-      subtitle: "Premium indoor and outdoor plants delivered with care.",
-      offer: "Seasonal greens up to 25% off",
-    },
-    featured: featured.rows,
-    bestSellers: bestSellers.rows,
-    newArrivals: featured.rows,
-    trending: bestSellers.rows,
-    categories: categories.rows,
-    banners: banners.rows,
-  });
+  res.json({ data: { groups: groups.rows, categories: categories.rows } });
+}));
+
+router.get("/homepage", asyncHandler(async (_req, res) => {
+  await ensureStorefrontCms();
+  const [featured, bestSellers, categories, banners, content] = await Promise.all([
+    query("select p.*, c.name as category_name, c.group_id, (select image_url from plant_images where plant_id=p.id order by sort_order limit 1) as image_url from plants p left join categories c on c.id=p.category_id where p.is_featured=true and p.is_published=true and p.status='available' order by p.sort_order,p.created_at desc limit 8"),
+    query("select p.*, c.name as category_name, c.group_id, (select image_url from plant_images where plant_id=p.id order by sort_order limit 1) as image_url from plants p left join categories c on c.id=p.category_id where p.is_published=true and p.status='available' order by p.sort_order,p.created_at desc limit 8"),
+    query("select * from categories where status='active' order by sort_order,name"),
+    query("select * from banners where is_active=true order by sort_order asc limit 5"),
+    query("select content_json from site_content where content_key='home'")
+  ]);
+  res.json({ hero: (content.rows[0]?.content_json ?? defaultHomeContent).heroSlides, featured: featured.rows, bestSellers: bestSellers.rows, categories: categories.rows, banners: banners.rows, content: content.rows[0]?.content_json ?? defaultHomeContent });
 }));
 
 router.get("/plants", asyncHandler(async (req, res) => {
   const { page, limit, offset } = getPagination(req.query);
+  await ensureStorefrontCms();
   const search = `%${String(req.query.search ?? "")}%`;
   const categoryId = req.query.categoryId ? String(req.query.categoryId) : null;
-  const type = req.query.type ? String(req.query.type) : null;
-  const availability = req.query.availability ? String(req.query.availability) : null;
+  const kind = req.query.kind ? String(req.query.kind) : null;
   const minPrice = Number(req.query.minPrice ?? 0);
   const maxPrice = Number(req.query.maxPrice ?? 999999);
-  const sortMap = {
-    newest: "p.created_at desc",
-    "price-low": "p.price asc",
-    "price-high": "p.price desc",
-    popularity: "p.created_at desc",
-    rating: "rating desc nulls last",
-  } as const;
-  const sort = sortMap[String(req.query.sort ?? "newest") as keyof typeof sortMap] ?? sortMap.newest;
   const result = await query(
-    `select p.*, c.name as category_name, coalesce(avg(r.rating), 0) as rating,
-            (select image_url from plant_images where plant_id = p.id order by sort_order asc limit 1) as image_url
+    `select p.*, c.name as category_name, c.group_id, g.name as group_name,
+      (select image_url from plant_images where plant_id=p.id order by sort_order asc limit 1) as image_url,
+      coalesce((select json_agg(pi.image_url order by pi.sort_order asc) from plant_images pi where pi.plant_id=p.id), '[]'::json) as gallery_images
      from plants p
-     left join categories c on c.id = p.category_id
-     left join reviews r on r.plant_id = p.id and r.status = 'approved'
-     where p.name ilike $1
-       and ($2::text is null or p.category_id = $2::uuid)
-       and ($3::text is null or p.type = $3::plant_type)
-       and ($4::text is null or p.status = $4::plant_status)
-       and p.price between $5 and $6
-     group by p.id, c.name
-     order by ${sort}
-     limit $7 offset $8`,
-    [search, categoryId, type, availability, minPrice, maxPrice, limit, offset],
+     left join categories c on c.id=p.category_id
+     left join catalogue_groups g on g.id=c.group_id
+     where p.is_published=true and p.status='available'
+       and (p.name ilike $1 or coalesce(p.scientific_name,'') ilike $1)
+       and ($2::uuid is null or p.category_id=$2)
+       and ($3::text is null or p.product_kind=$3)
+       and p.price between $4 and $5
+     order by p.sort_order asc,p.created_at desc
+     limit $6 offset $7`,
+    [search, categoryId, kind, minPrice, maxPrice, limit, offset]
   );
-  res.json({ data: result.rows, meta: { page, limit } });
-}));
-
-router.get("/plants/:id", asyncHandler(async (req, res) => {
-  const [plant, images, reviews, similar] = await Promise.all([
-    query("select p.*, c.name as category_name from plants p left join categories c on c.id=p.category_id where p.id=$1", [req.params.id]),
-    query("select * from plant_images where plant_id=$1 order by sort_order", [req.params.id]),
-    query("select r.*, u.name as user_name from reviews r left join users u on u.id=r.user_id where r.plant_id=$1 and r.status='approved' order by r.created_at desc", [req.params.id]),
-    query("select * from plants where id <> $1 and status='available' order by created_at desc limit 4", [req.params.id]),
-  ]);
-  res.json({ plant: plant.rows[0], images: images.rows, reviews: reviews.rows, similar: similar.rows });
+  res.json({ data: result.rows, pagination: { page, limit } });
 }));
 
 router.get("/categories", asyncHandler(async (_req, res) => {
-  const result = await query("select * from categories where status='active' order by name");
+  await ensureStorefrontCms();
+  const result = await query("select c.*, g.name as group_name from categories c left join catalogue_groups g on g.id=c.group_id where c.status='active' order by c.sort_order,c.name");
   res.json({ data: result.rows });
 }));
 
