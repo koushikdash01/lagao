@@ -35,6 +35,10 @@ router.put("/:id", asyncHandler(async (req, res) => {
 }));
 
 router.delete("/:id", asyncHandler(async (req, res) => {
+  const linked = await query<{ count: string }>("select count(*)::text as count from plants where category_id=$1", [req.params.id]);
+  if (Number(linked.rows[0]?.count || 0) > 0) {
+    return res.status(409).json({ message: "This category still contains products. Reassign those products before deleting it." });
+  }
   await query("delete from categories where id=$1", [req.params.id]);
   res.json({ message: "Category deleted" });
 }));
