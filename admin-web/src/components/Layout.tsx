@@ -18,7 +18,6 @@ import {
   Users,
   Image as ImageIcon,
   ShieldCheck,
-  Plus,
   ExternalLink,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -35,8 +34,7 @@ const navSections = [
   {
     title: "CATALOG & STOCK",
     items: [
-      { to: "/plants", label: "Plants & Products", icon: Sprout, badge: "Live" },
-      { to: "/categories", label: "Categories", icon: Tags },
+      { to: "/plants", label: "Product Management", icon: Sprout, badge: "Live" },
       { to: "/inventory", label: "Stock Control", icon: Boxes },
     ],
   },
@@ -124,20 +122,6 @@ export function Layout({
               onClick={() => setSidebarOpen(false)}
             >
               <ChevronLeft className="h-5 w-5" />
-            </button>
-          </div>
-
-          {/* Quick Add Plant Action Button */}
-          <div className="mb-6 px-2">
-            <button
-              onClick={() => {
-                navigate("/plants");
-                setSidebarOpen(false);
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-leaf-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-leaf-600/25 transition-all hover:bg-leaf-700 active:scale-[0.98]"
-            >
-              <Plus className="h-4 w-4" />
-              Add New Plant
             </button>
           </div>
 
