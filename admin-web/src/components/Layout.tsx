@@ -2,19 +2,16 @@ import clsx from "clsx";
 import {
   BarChart3,
   Bell,
-  Boxes,
   ChevronLeft,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Percent,
-  Search,
   ShoppingBag,
   Sprout,
   Star,
   Sun,
-  Tags,
   Users,
   Image as ImageIcon,
   ShieldCheck,
@@ -32,10 +29,9 @@ const navSections = [
     ],
   },
   {
-    title: "CATALOG & STOCK",
+    title: "CATALOGUE",
     items: [
       { to: "/plants", label: "Product Management", icon: Sprout, badge: "Live" },
-      { to: "/inventory", label: "Stock Control", icon: Boxes },
     ],
   },
   {
@@ -74,7 +70,6 @@ export function Layout({
 }: LayoutProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const navigate = useNavigate();
 
   const notifications = [
     { id: 1, title: "New Order Placed", desc: "Order #LAG-1082 received for Rs. 1,499", time: "5 min ago", unread: true },
