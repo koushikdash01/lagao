@@ -119,10 +119,10 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
                   {plant.sunlight}
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-xs font-bold text-amber-500 shrink-0">
+              {plant.rating > 0 && <span className="flex items-center gap-1 text-xs font-bold text-amber-500 shrink-0">
                 <Star className="h-3.5 w-3.5 fill-current" />
                 {plant.rating}
-              </span>
+              </span>}
             </div>
 
             <Link
@@ -266,7 +266,7 @@ export function PlantCard({ plant, viewMode = "grid", onQuickView }: PlantCardPr
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-leaf-700 truncate max-w-[70%] dark:text-leaf-400">
               {plant.category}
             </span>
-            {isPlant && <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-500 shrink-0">
+            {isPlant && plant.rating > 0 && <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-500 shrink-0">
               <Star className="h-3 w-3 fill-current" />
               {plant.rating}
             </span>}
@@ -403,10 +403,10 @@ export function QuickViewModal({ plant, onClose }: { plant: Plant; onClose: () =
                 <span className="rounded-md bg-leaf-100/70 px-2 py-0.5 text-xs font-bold text-leaf-800 dark:bg-leaf-950/60 dark:text-leaf-300">
                   {plant.category}
                 </span>
-                <span className="flex items-center gap-1 text-xs font-bold text-amber-500">
+                {plant.rating > 0 && <span className="flex items-center gap-1 text-xs font-bold text-amber-500">
                   <Star className="h-3.5 w-3.5 fill-current" />
                   {plant.rating}
-                </span>
+                </span>}
               </div>
 
               <h3 className="mt-2 text-xl font-extrabold text-stone-900 dark:text-white">{plant.name}</h3>
