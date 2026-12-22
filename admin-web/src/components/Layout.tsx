@@ -8,6 +8,7 @@ import {
   Menu,
   Moon,
   Percent,
+  Search,
   ShoppingBag,
   Sprout,
   Star,
@@ -18,7 +19,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 const navSections = [
   {
