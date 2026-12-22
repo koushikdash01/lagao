@@ -24,6 +24,7 @@ export function CatalogueProductsPage() {
   const [editing,setEditing]=useState<Product|null>(null);
   const [form,setForm]=useState({...emptyProduct});
   const [saving,setSaving]=useState(false);
+  const [modalOpen,setModalOpen]=useState(false);
   const load=async()=>{setLoading(true);setError("");try{const [p,c]=await Promise.all([apiRequest<{data:Product[]}>("/demo/plants"),apiRequest<{data:Category[]}>("/demo/categories")]);setProducts(p.data||[]);setCategories(c.data||[]);}catch(e:any){setError(e.message||"Could not load catalogue.");}finally{setLoading(false);}};
   useEffect(()=>{void load();},[]);
   const visible=useMemo(()=>products.filter(p=>(kind==="all"||(p.product_kind||"plant")===kind)&&(category==="all"||p.category_id===category)&&[p.name,p.sku,p.category_name].some(v=>String(v||"").toLowerCase().includes(query.toLowerCase()))),[products,kind,category,query]);
