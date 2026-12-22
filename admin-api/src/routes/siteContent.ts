@@ -62,6 +62,8 @@ export const ensureStorefrontCms = () => cmsReady ??= (async () => {
   await query("insert into site_content(content_key,content_json) values ('home',$1::jsonb),('about',$2::jsonb) on conflict(content_key) do nothing", [JSON.stringify(defaultHomeContent), JSON.stringify(defaultAboutContent)]);
   await query("create table if not exists site_migrations(migration_key text primary key, applied_at timestamptz not null default now())");
   const migration = await query("insert into site_migrations(migration_key) values ('demo_collection_flags_and_categories_v1') on conflict do nothing returning migration_key");
+  const groupOrderMigration = await query("insert into site_migrations(migration_key) values ('catalogue_group_order_v1') on conflict do nothing returning migration_key");
+  if (groupOrderMigration.rowCount) await query("update catalogue_groups set sort_order=case name when 'Plants' then 0 when 'Seeds' then 1 when 'Compost' then 2 else sort_order end where name in ('Plants','Seeds','Compost')");
   if (migration.rowCount) {
     await query("update plants set is_seasonal=true where sku ilike 'DEMO-SEASON-%'; update plants set is_beginner_friendly=true where sku ilike 'DEMO-BEGINNER-%'; update plants set category_id=(select id from categories where lower(name)='flowering plants' limit 1) where category_id is null and lower(name) in ('calendula plant','marigold plant'); update plants set category_id=(select id from categories where lower(name)='indoor plants' limit 1) where category_id is null and lower(name)='peace lily'");
   }
