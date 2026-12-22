@@ -95,8 +95,8 @@ const defaultAddresses: SavedAddress[] = [
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [plantsState, setPlantsState] = useState<Plant[]>([]);
-  const [productsReady, setProductsReady] = useState(false);
+  const [plantsState, setPlantsState] = useState<Plant[]>(() => readCache<Plant[]>(PLANTS_CACHE_KEY, []));
+  const [productsReady, setProductsReady] = useState(() => readCache<Plant[]>(PLANTS_CACHE_KEY, []).length > 0);
   const [categoriesState, setCategoriesState] = useState<string[]>(() =>
     readCache<string[]>(CATEGORIES_CACHE_KEY, defaultCategories)
   );
