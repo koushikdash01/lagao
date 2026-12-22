@@ -132,6 +132,21 @@ router.post("/plants", asyncHandler(async (req, res) => {
   res.status(201).json({ data: fullResult.rows[0] });
 }));
 
+// Product edit and delete used by the hierarchical catalogue.
+router.put("/plants/:id", asyncHandler(async(req,res)=>{
+ const input=z.object({name:z.string().min(2),scientificName:z.string().optional().nullable(),categoryId:z.string().uuid(),description:z.string().min(1),productKind:z.enum(["plant","seed","compost","pot","soil","fertiliser","tool","accessory","other"]),sku:z.string().optional().nullable(),unitLabel:z.string().min(1),price:z.number().nonnegative(),discountPrice:z.number().nonnegative().optional().nullable(),stockQuantity:z.number().int().nonnegative(),type:z.enum(["indoor","outdoor"]).default("indoor"),sunlightRequirement:z.string().optional().nullable(),wateringFrequency:z.string().optional().nullable(),potSize:z.string().optional().nullable(),imageUrl:z.string().url().optional().nullable()}).parse(req.body);
+ const status=input.stockQuantity>0?"available":"out_of_stock";
+ const r=await query("update plants set name=$2,scientific_name=$3,category_id=$4,description=$5,price=$6,discount_price=$7,stock_quantity=$8,type=$9,sunlight_requirement=$10,watering_frequency=$11,pot_size=$12,status=$13,product_kind=$14,sku=$15,unit_label=$16,updated_at=now() where id=$1 returning id",[req.params.id,input.name,input.scientificName||"",input.categoryId,input.description,input.price,input.discountPrice??null,input.stockQuantity,input.type,input.sunlightRequirement||"",input.wateringFrequency||"",input.potSize||"",status,input.productKind,input.sku||null,input.unitLabel]);
+ if(!r.rowCount)return res.status(404).json({message:"Product not found"});
+ if(input.imageUrl){await query("delete from plant_images where plant_id=$1",[req.params.id]);await query("insert into plant_images(plant_id,image_url,sort_order) values($1,$2,0)",[req.params.id,input.imageUrl]);}
+ const full=await query("select p.*,c.name as category_name,(select image_url from plant_images where plant_id=p.id order by sort_order limit 1) image_url from plants p left join categories c on c.id=p.category_id where p.id=$1",[req.params.id]);res.json({data:full.rows[0]});
+}));
+router.delete("/plants/:id",asyncHandler(async(req,res)=>{
+ const linked=await query<{count:string}>("select count(*)::text count from customer_order_items where plant_id=$1",[req.params.id]).catch(()=>({rows:[{count:"0"}]} as any));
+ if(Number(linked.rows[0]?.count||0)>0)return res.status(409).json({message:"This product is in an order and cannot be deleted. Set its stock to zero instead."});
+ await query("delete from plants where id=$1",[req.params.id]);res.json({message:"Product deleted"});
+}));
+
 // 5. GET /api/demo/orders
 router.get("/orders", asyncHandler(async (_req, res) => {
   const result = await query(
