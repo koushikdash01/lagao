@@ -4,18 +4,12 @@ import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { CatalogueProductsPage } from "./pages/CatalogueManagement";
-import {
-  AnalyticsPage,
-  BannersPage,
-  CouponsPage,
-  CustomersPage,
-  InventoryPage,
-  OrdersPage,
-  ReviewsPage,
-} from "./pages/ManagementPages";
+import { AnalyticsPage, BannersPage, CouponsPage, CustomersPage, OrdersPage, ReviewsPage } from "./pages/ManagementPages";
+import { apiRequest } from "./lib/api";
 
 export default function App() {
-  const [authenticated, setAuthenticated] = useState(() => Boolean(localStorage.getItem("lagao_admin_token")));
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== "undefined") {
@@ -27,6 +21,22 @@ export default function App() {
   });
 
   useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem("lagao_admin_token");
+    if (!token) {
+      setCheckingAuth(false);
+    } else {
+      apiRequest("/auth/me")
+        .then(() => { if (active) setAuthenticated(true); })
+        .catch(() => { localStorage.removeItem("lagao_admin_token"); if (active) setAuthenticated(false); })
+        .finally(() => { if (active) setCheckingAuth(false); });
+    }
+    const onExpired = () => setAuthenticated(false);
+    window.addEventListener("lagao:auth-expired", onExpired);
+    return () => { active = false; window.removeEventListener("lagao:auth-expired", onExpired); };
+  }, []);
+
+  useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
     localStorage.setItem("admin_theme", darkMode ? "dark" : "light");
   }, [darkMode]);
@@ -36,9 +46,8 @@ export default function App() {
     setAuthenticated(false);
   };
 
-  if (!authenticated) {
-    return <Login onLogin={() => setAuthenticated(true)} />;
-  }
+  if (checkingAuth) return <main className="grid min-h-screen place-items-center text-sm text-slate-500">Verifying admin session…</main>;
+  if (!authenticated) return <Login onLogin={() => setAuthenticated(true)} />;
 
   return (
     <Layout sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} darkMode={darkMode} setDarkMode={setDarkMode} onLogout={handleLogout}>
@@ -46,7 +55,6 @@ export default function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/plants" element={<CatalogueProductsPage />} />
         <Route path="/categories" element={<Navigate to="/plants" replace />} />
-        <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/coupons" element={<CouponsPage />} />
