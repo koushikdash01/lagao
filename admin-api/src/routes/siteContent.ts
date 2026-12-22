@@ -45,6 +45,7 @@ export const ensureStorefrontCms = () => cmsReady ??= (async () => {
     );
     create table if not exists catalogue_groups (id uuid primary key default gen_random_uuid(), name text not null unique, description text, image_url text, status text not null default 'active', sort_order integer not null default 0, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
     alter table categories add column if not exists group_id uuid references catalogue_groups(id) on delete restrict;
+    alter table catalogue_groups add column if not exists sort_order integer not null default 0;
     insert into catalogue_groups(name,description,sort_order) values ('Plants','Plants for indoor and outdoor spaces',0),('Seeds','Vegetable, flower and other seeds',1),('Compost','Organic compost and soil nutrition',2) on conflict(name) do nothing;
     update categories c set group_id=g.id from catalogue_groups g where c.group_id is null and ((lower(c.name) like '%seed%' and g.name='Seeds') or (lower(c.name) like '%compost%' and g.name='Compost') or (g.name='Plants' and lower(c.name) not like '%seed%' and lower(c.name) not like '%compost%'));
     alter table plants add column if not exists product_kind text not null default 'plant';
