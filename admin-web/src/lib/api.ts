@@ -11,10 +11,13 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     },
   });
 
+  if (response.status === 401 && path !== "/auth/login") {
+    localStorage.removeItem("lagao_admin_token");
+    window.dispatchEvent(new Event("lagao:auth-expired"));
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: "Request failed" }));
     throw new Error(error.message);
   }
-
   return response.json() as Promise<T>;
 }
