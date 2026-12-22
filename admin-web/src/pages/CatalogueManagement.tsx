@@ -94,7 +94,7 @@ export function CatalogueProductsPage() {
       } else {
         const galleryImages = String(form.galleryText).split("\n").map((x: string) => x.trim()).filter(Boolean);
         const body = {
-          ...form, name: form.name.trim(), categoryId: categoryId || form.categoryId,
+          ...form, name: form.name.trim(), categoryId: form.categoryId || categoryId,
           price: Number(form.price), discountPrice: form.discountPrice === "" ? null : Number(form.discountPrice),
           stockQuantity: Number(form.stockQuantity), sortOrder: Number(form.sortOrder) || 0,
           imageUrl: form.imageUrl.trim() || null, galleryImages,
@@ -128,7 +128,7 @@ export function CatalogueProductsPage() {
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">Catalogue</p><h1 className="mt-1 text-2xl font-bold">Product Management</h1><p className="mt-1 text-sm text-slate-500">Manage the storefront catalogue in its natural hierarchy.</p></div>
       {unassigned ? <button className={primary} onClick={() => openProduct()}>Add Product</button> : !groupId ? <button className={primary} onClick={() => openMeta("group")}>Add Main Category</button> : !categoryId ? <button className={primary} onClick={() => openMeta("category")}>Add {group?.name || "Subcategory"}</button> : <button className={primary} onClick={() => openProduct()}>Add Product</button>}
     </header>
-    {groupId && <button onClick={back} className="text-sm font-semibold text-emerald-800">← Back {categoryId ? "to " + group?.name : "to Product Management"}</button>}
+    {(groupId || unassigned) && <button onClick={back} className="text-sm font-semibold text-emerald-800">← Back {categoryId ? "to " + group?.name : "to Product Management"}</button>}
     {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}<button onClick={() => void load()} className="ml-2 underline">Retry</button></div>}
     {loading ? <p className="py-14 text-center text-sm text-slate-500">Loading catalogue…</p> : unassigned ? <>
       <div><h2 className="text-xl font-semibold">Unassigned products</h2><p className="mt-1 text-sm text-slate-500">These products are not connected to a subcategory yet. Edit one and assign its category to make it appear in the storefront folders.</p></div>
