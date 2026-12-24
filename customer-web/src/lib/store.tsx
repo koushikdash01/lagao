@@ -179,16 +179,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setPlantsState(mapped);
         writeCache(PLANTS_CACHE_KEY, mapped);
       }
-      const currentById = new Map(mapped.map((product) => [product.id, product]));
-      setCart((items) => items.flatMap((item) => {
-        const current = currentById.get(item.id);
-        if (!current || current.stock <= 0) return [];
-        return [{ ...current, quantity: Math.min(item.quantity, current.stock) }];
-      }));
-      setWishlist((items) => items.flatMap((item) => {
-        const current = currentById.get(item.id);
-        return current ? [current] : [];
-      }));
+      if (mapped.length > 0) {
+        const currentById = new Map(mapped.map((product) => [product.id, product]));
+        setCart((items) => items.flatMap((item) => {
+          const current = currentById.get(item.id);
+          if (!current || current.stock <= 0) return [];
+          return [{ ...current, quantity: Math.min(item.quantity, current.stock) }];
+        }));
+        setWishlist((items) => items.flatMap((item) => {
+          const current = currentById.get(item.id);
+          return current ? [current] : [];
+        }));
+      }
     } catch (e) {
       // Keep the cached or local catalogue visible while the API is unavailable.
       console.error("Failed to refresh products from database", e);
