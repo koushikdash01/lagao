@@ -93,8 +93,27 @@ export function Catalog() {
       .finally(()=>{if(active)setCatalogueReady(true);});
     return()=>{active=false;};
   },[]);
-  const update=(key:string,value:string|null)=>{const next=new URLSearchParams(params);if(value)next.set(key,value);else next.delete(key);setParams(next);};
-  const goBack=()=>{if(activeFolder)update("folder",null);else if(selectedCategory)update("category",null);else if(isCurated)update("collection",null);else update("kind",null);};
+  const update=(key:string,value:string|null)=>{
+    if(key==="folder"&&value)folderScrollPosition.current=window.scrollY;
+    const next=new URLSearchParams(params);
+    if(value)next.set(key,value);else next.delete(key);
+    setParams(next);
+  };
+  useEffect(()=>{
+    if(!activeFolder&&folderScrollPosition.current!==null){
+      const position=folderScrollPosition.current;
+      folderScrollPosition.current=null;
+      requestAnimationFrame(()=>window.scrollTo({top:position,behavior:"instant"}));
+    }
+  },[activeFolder]);
+  const goBack=()=>{
+    if(activeFolder){update("folder",null);return;}
+    if(selectedCategory){update("category",null);return;}
+    if(isCurated||isSearch){navigate("/#catalogue-categories");return;}
+    // A main collection (Plants, Seeds or Compost) always returns to the
+    // homepage catalogue cards, rather than clearing the filter in place.
+    navigate("/#catalogue-categories");
+  };
   const collection=isSearch?{title:"Search results",subtitle:"Matching products from the Lagao catalogue.",image:heroFallback}:isCurated?collectionLabels[curated]:selectedCategory?{title:selectedCategory,subtitle:"Products in this collection.",image:heroFallback}:{title:activeGroup?.name||"The Lagao collection",subtitle:activeGroup?.description||"A considered collection for greener homes, balconies and gardens.",image:activeGroup?.image_url||groupFallbacks[kind]||heroFallback};
   const showProductGrid=!showGroupSections;
   return <main className="min-h-screen bg-[#263229] text-[#f0eee3]">
