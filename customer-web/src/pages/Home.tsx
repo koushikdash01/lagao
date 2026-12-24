@@ -68,6 +68,7 @@ export function Home() {
   },[]);
   useEffect(()=>{if(slides.length<2)return;const timer=window.setInterval(()=>setActiveSlide(v=>(v+1)%slides.length),5500);return()=>window.clearInterval(timer);},[slides.length]);
   useEffect(()=>{if(activeSlide>=slides.length)setActiveSlide(0);},[slides.length,activeSlide]);
+  useEffect(()=>{if(window.location.hash==="#catalogue-categories"){requestAnimationFrame(()=>document.getElementById("catalogue-categories")?.scrollIntoView({behavior:"smooth",block:"start"}));}},[]);
   const slide=slides[activeSlide]||fallbackSlides[0];
   const shopLink=(kind:string)=>"/catalog?kind="+encodeURIComponent(kind);
   return <main className="bg-[#263229] text-[#f0eee3]">
