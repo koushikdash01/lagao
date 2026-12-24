@@ -120,7 +120,26 @@ export function CatalogueProductsPage() {
     setOrderSaving(true); setOrderNotice("");
     const base = kind === "group" ? "/categories/groups/" : kind === "category" ? "/categories/" : "/catalogue-products/";
     try {
-      await Promise.all(next.map((item, index) => apiRequest(base + item.id, { method: "PUT", body: JSON.stringify({ sortOrder: (index + 1) * 10 }) })));
+      await Promise.all(next.map((item, index) => {
+        const sortOrder = (index + 1) * 10;
+        const body = kind === "group"
+          ? { name: item.name, description: item.description || null, imageUrl: item.image_url || null, status: item.status, sortOrder }
+          : kind === "category"
+            ? { name: item.name, description: item.description || null, imageUrl: item.image_url || null, status: item.status, groupId: item.group_id, sortOrder }
+            : {
+                name: item.name, scientificName: item.scientific_name || null, categoryId: item.category_id,
+                description: item.description || " ", productKind: item.product_kind || "plant",
+                unitLabel: item.unit_label || "piece", price: Number(item.price) || 0,
+                discountPrice: item.discount_price == null ? null : Number(item.discount_price),
+                stockQuantity: Number(item.stock_quantity) || 0, type: item.type === "outdoor" ? "outdoor" : "indoor",
+                sunlightRequirement: item.sunlight_requirement || null, wateringFrequency: item.watering_frequency || null,
+                potSize: item.pot_size || null, imageUrl: item.image_url || null,
+                galleryImages: (item.gallery_images || []).filter((url: string) => url && url !== item.image_url),
+                isPublished: item.is_published !== false, isSeasonal: !!item.is_seasonal,
+                isBeginnerFriendly: !!item.is_beginner_friendly, sortOrder,
+              };
+        return apiRequest(base + item.id, { method: "PUT", body: JSON.stringify(body) });
+      }));
       setOrderNotice("Display order saved. The storefront will use this order.");
       await load();
     } catch (e: any) { setOrderNotice(e.message || "Could not save the new order."); await load(); }
