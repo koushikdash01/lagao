@@ -81,7 +81,7 @@ export function Catalog() {
       : p.category.toLowerCase().trim()===String(folder.name).toLowerCase().trim())
     .sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   const groupSections=folders.map(folder=>({folder,products:productsForFolder(folder)})).filter(section=>section.products.length>0);
-  const isGroupRoute=!isSearch&&!isCurated&&!selectedCategory&&!activeFolder&&kind!=="all";
+  const isGroupRoute=!isSearch&&!isCurated&&!selectedCategory&&!activeFolder&&kind!=="all"&&kind!=="compost";
   const showGroupSections=isGroupRoute&&(!catalogueReady||!!activeGroup);
   useEffect(()=>{
     let active=true;
