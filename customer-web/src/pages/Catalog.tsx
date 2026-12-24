@@ -22,7 +22,7 @@ export function getCatalogSearchProducts(products: Plant[]): Plant[] {
   const seen = new Set<string>();
   return products.filter(product => {
     if (!product?.id || !product.name?.trim()) return false;
-    const duplicateKey = (product.productKind || "plant").toLowerCase() + "|" + product.name.trim().toLowerCase().replace(/\\s+/g, " ");
+    const duplicateKey = (product.productKind || "plant").toLowerCase() + "|" + product.name.trim().toLowerCase().replace(/\s+/g, " ");
     if (seen.has(duplicateKey)) return false;
     seen.add(duplicateKey);
     return true;
@@ -42,30 +42,43 @@ export function Catalog() {
   const kind=(params.get("kind")||"plant").toLowerCase();
   const selectedCategory=(params.get("category")||"").trim();
   const selectedFolder=(params.get("folder")||"").trim();
-  const activeGroup=catalogue.groups.find(g=>g.name.toLowerCase().replace(/s$/,"")===kind);
+  const normalizeGroup = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+  const activeGroup=catalogue.groups.find(g=>normalizeGroup(g.name)===normalizeGroup(kind));
   const folders=catalogue.categories
     .filter(c=>activeGroup&&c.group_id===activeGroup.id)
     .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
   const activeFolder=folders.find(c=>c.id===selectedFolder||c.name===selectedFolder);
   const baseProducts=useMemo(()=>getCatalogSearchProducts(plants),[plants]);
+  const groupCategoryIds = useMemo(() => new Set(folders.map(folder => String(folder.id))), [catalogue.categories, activeGroup?.id]);
   const collectionProducts=useMemo(()=>{
     if(isSearch||selectedCategory)return baseProducts;
     if(isCurated)return baseProducts.filter(p=>curated==="seasonal"?p.isSeasonal===true:p.isBeginnerFriendly===true);
     if(kind==="all")return baseProducts;
-    return baseProducts.filter(p=>(p.groupName||"").toLowerCase()===((activeGroup?.name||"").toLowerCase()) || (!p.groupName&&(p.productKind||"plant").toLowerCase()===kind));
-  },[baseProducts,isSearch,selectedCategory,isCurated,curated,kind,activeGroup?.name]);
+    // Category membership is authoritative. Do not rely on the optional group_name
+    // join field to decide whether products belong in a main collection.
+    if(groupCategoryIds.size) return baseProducts.filter(p =>
+      p.categoryId
+        ? groupCategoryIds.has(String(p.categoryId))
+        : normalizeGroup(p.groupName||"")===normalizeGroup(activeGroup?.name||kind) || normalizeGroup(p.productKind||"plant")===normalizeGroup(kind)
+    );
+    return baseProducts.filter(p=>normalizeGroup(p.productKind||"plant")===normalizeGroup(kind));
+  },[baseProducts,isSearch,selectedCategory,isCurated,curated,kind,groupCategoryIds,activeGroup?.name]);
   const filtered=useMemo(()=>{
     let result=[...collectionProducts];
-    if(isSearch){const terms=searchQuery.split(/\\s+/).filter(Boolean);result=result.filter(p=>terms.every(term=>[p.name,p.category,p.description,p.type,p.groupName].join(" ").toLowerCase().includes(term)));}
+    if(isSearch){const terms=searchQuery.split(/\s+/).filter(Boolean);result=result.filter(p=>terms.every(term=>[p.name,p.category,p.description,p.type,p.groupName].join(" ").toLowerCase().includes(term)));}
     if(selectedCategory)result=result.filter(p=>p.category.toLowerCase()===selectedCategory.toLowerCase());
-    if(activeFolder)result=result.filter(p=>p.categoryId===activeFolder.id||p.category.toLowerCase()===activeFolder.name.toLowerCase());
+    if(activeFolder)result=result.filter(p=>p.categoryId
+      ? String(p.categoryId)===String(activeFolder.id)
+      : p.category.toLowerCase().trim()===activeFolder.name.toLowerCase().trim());
     if(sort==="price-low")result.sort((a,b)=>a.price-b.price);
     else if(sort==="price-high")result.sort((a,b)=>b.price-a.price);
     else result.sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
     return result;
   },[collectionProducts,isSearch,searchQuery,selectedCategory,activeFolder,sort]);
-  const productsForFolder=(folder:any)=>collectionProducts
-    .filter(p=>p.categoryId===folder.id||p.category.toLowerCase()===folder.name.toLowerCase())
+  const productsForFolder=(folder:any)=>baseProducts
+    .filter(p=>p.categoryId
+      ? String(p.categoryId)===String(folder.id)
+      : p.category.toLowerCase().trim()===String(folder.name).toLowerCase().trim())
     .sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   const groupSections=folders.map(folder=>({folder,products:productsForFolder(folder)})).filter(section=>section.products.length>0);
   const isGroupRoute=!isSearch&&!isCurated&&!selectedCategory&&!activeFolder&&kind!=="all";
