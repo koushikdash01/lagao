@@ -68,7 +68,8 @@ export function Catalog() {
     .filter(p=>p.categoryId===folder.id||p.category.toLowerCase()===folder.name.toLowerCase())
     .sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   const groupSections=folders.map(folder=>({folder,products:productsForFolder(folder)})).filter(section=>section.products.length>0);
-  const showGroupSections=!isSearch&&!isCurated&&!selectedCategory&&!activeFolder&&kind!=="all"&&!!activeGroup;
+  const isGroupRoute=!isSearch&&!isCurated&&!selectedCategory&&!activeFolder&&kind!=="all";
+  const showGroupSections=isGroupRoute&&(!catalogueReady||!!activeGroup);
   useEffect(()=>{
     let active=true;
     apiRequest<{data:CatalogueData}>("/storefront/catalogue")
