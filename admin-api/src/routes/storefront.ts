@@ -32,7 +32,7 @@ router.get("/homepage", asyncHandler(async (_req, res) => {
   await ensureStorefrontCms();
   const [featured, bestSellers, categories, banners, content] = await Promise.all([
     query("select p.*, c.name as category_name, c.group_id, (select image_url from plant_images where plant_id=p.id order by sort_order limit 1) as image_url from plants p left join categories c on c.id=p.category_id where p.is_featured=true and p.is_published=true and p.status='available' order by p.sort_order,p.created_at desc limit 8"),
-    query("select p.*, c.name as category_name, c.group_id, (select image_url from plant_images where plant_id=p.id order by sort_order limit 1) as image_url from plants p left join categories c on c.id=p.category_id where p.is_published=true and p.status='available' order by p.sort_order,p.created_at desc limit 8"),
+    query("select p.*, c.name as category_name, c.group_id, (select image_url from plant_images where plant_id=p.id order by sort_order limit 1) as image_url from plants p left join categories c on c.id=p.category_id where p.is_published=true and p.status='available' order by p.sort_order,p.created_at desc limit 100"),
     query("select * from categories where status='active' order by sort_order,name"),
     query("select * from banners where is_active=true order by sort_order asc limit 5"),
     query("select content_json from site_content where content_key='home'")
