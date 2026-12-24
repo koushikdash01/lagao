@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Sprout } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { type Plant } from "../data/catalog";
 import { PlantCard } from "../components/ui";
 import { apiRequest } from "../lib/api";
@@ -31,7 +31,7 @@ export function getCatalogSearchProducts(products: Plant[]): Plant[] {
 
 export function Catalog() {
   const { plants, productsReady } = useStore();
-  const [params,setParams]=useSearchParams();
+  const [params,setParams]=useSearchParams();\n  const navigate=useNavigate();\n  const folderScrollPosition=useRef<number|null>(null);
   const [catalogue,setCatalogue]=useState<CatalogueData>({groups:[],categories:[]});
   const [catalogueReady,setCatalogueReady]=useState(false);
   const [sort,setSort]=useState("newest");
@@ -96,7 +96,7 @@ export function Catalog() {
   const collection=isSearch?{title:"Search results",subtitle:"Matching products from the Lagao catalogue.",image:heroFallback}:isCurated?collectionLabels[curated]:selectedCategory?{title:selectedCategory,subtitle:"Products in this collection.",image:heroFallback}:{title:activeGroup?.name||"The Lagao collection",subtitle:activeGroup?.description||"A considered collection for greener homes, balconies and gardens.",image:activeGroup?.image_url||groupFallbacks[kind]||heroFallback};
   const showProductGrid=!showGroupSections;
   return <main className="min-h-screen bg-[#263229] text-[#f0eee3]">
-    <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-6 sm:px-8 lg:px-12"><div className="relative isolate overflow-hidden rounded-2xl bg-[#17251b]"><img src={activeFolder?.image_url||collection.image} alt="" className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/90 via-[#101b14]/65 to-[#101b14]/15"/><div className="relative flex min-h-[230px] flex-col justify-center px-6 py-8 sm:min-h-[270px] sm:px-10 lg:px-14"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c2cdb9]">LAGAO · FROM OUR GARDEN TO YOURS</p><h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{activeFolder?.name||collection.title}</h1><p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{activeFolder?.description||collection.subtitle}</p>{(activeFolder||selectedCategory||isCurated||isSearch)&&<button type="button" onClick={goBack} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4"/> Back</button>}</div></div></section>
+    <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-6 sm:px-8 lg:px-12"><div className="relative isolate overflow-hidden rounded-2xl bg-[#17251b]"><img src={activeFolder?.image_url||collection.image} alt="" className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-[#101b14]/90 via-[#101b14]/65 to-[#101b14]/15"/><div className="relative flex min-h-[230px] flex-col justify-center px-6 py-8 sm:min-h-[270px] sm:px-10 lg:px-14"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c2cdb9]">LAGAO · FROM OUR GARDEN TO YOURS</p><h1 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{activeFolder?.name||collection.title}</h1><p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{activeFolder?.description||collection.subtitle}</p>{<button type="button" onClick={goBack} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"><ArrowLeft className="h-4 w-4"/> Back</button>}</div></div></section>
     <section className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-12">
       {showGroupSections&&<div className="space-y-12">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
