@@ -124,8 +124,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const loadPlants = async () => {
     try {
-      const res = await apiRequest<{ data: any[] }>("/storefront/plants?limit=100");
-      const records = Array.isArray(res.data) ? res.data : [];
+      let records: any[] = [];
+      try {
+        const res = await apiRequest<{ data: any[] }>("/storefront/plants?limit=100");
+        records = Array.isArray(res.data) ? res.data : [];
+      } catch (primaryError) {
+        console.error("Primary storefront product endpoint failed; trying homepage catalogue fallback", primaryError);
+      }
+      // The homepage endpoint is a separate, simpler database query. Use it as
+      // a recovery path so a failure in the paginated catalogue query cannot
+      // leave every storefront product rail empty.
+      if (records.length === 0) {
+        try {
+          const fallback = await apiRequest<{ bestSellers?: any[]; featured?: any[] }>("/storefront/homepage");
+          const fallbackRows = [
+            ...(Array.isArray(fallback.bestSellers) ? fallback.bestSellers : []),
+            ...(Array.isArray(fallback.featured) ? fallback.featured : [])
+          ];
+          records = Array.from(new Map(fallbackRows.map((row) => [String(row.id), row])).values());
+        } catch (fallbackError) {
+          console.error("Homepage product fallback also failed", fallbackError);
+        }
+      }
       const mapped: Plant[] = records
         .filter((p) => p?.id !== undefined && p?.id !== null && String(p.name || "").trim())
         .map((p) => ({
@@ -152,9 +172,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           sortOrder: Number(p.sort_order) || 0,
           groupName: p.group_name || ""
         }));
-      // An empty successful response is authoritative: deleted/unlisted
-      // products must disappear instead of surviving from an old cache.
-      setPlantsState(mapped);
+      // Replace the current catalogue only when the API returned usable rows.
+      // If both endpoints fail, retain the last cached catalogue rather than
+      // clearing the storefront.
+      if (mapped.length > 0) {
+        setPlantsState(mapped);
+        writeCache(PLANTS_CACHE_KEY, mapped);
+      }
       const currentById = new Map(mapped.map((product) => [product.id, product]));
       setCart((items) => items.flatMap((item) => {
         const current = currentById.get(item.id);
@@ -165,7 +189,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const current = currentById.get(item.id);
         return current ? [current] : [];
       }));
-      writeCache(PLANTS_CACHE_KEY, mapped);
     } catch (e) {
       // Keep the cached or local catalogue visible while the API is unavailable.
       console.error("Failed to refresh products from database", e);
