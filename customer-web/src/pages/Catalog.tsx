@@ -31,7 +31,9 @@ export function getCatalogSearchProducts(products: Plant[]): Plant[] {
 
 export function Catalog() {
   const { plants, productsReady } = useStore();
-  const [params,setParams]=useSearchParams();\n  const navigate=useNavigate();\n  const folderScrollPosition=useRef<number|null>(null);
+  const [params,setParams]=useSearchParams();
+  const navigate=useNavigate();
+  const folderScrollPosition=useRef<number|null>(null);
   const [catalogue,setCatalogue]=useState<CatalogueData>({groups:[],categories:[]});
   const [catalogueReady,setCatalogueReady]=useState(false);
   const [sort,setSort]=useState("newest");
