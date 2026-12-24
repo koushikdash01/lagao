@@ -46,7 +46,10 @@ const allowedOrigins = new Set([
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.has(origin)) {
+    // Vercel preview deployments use a unique URL per build. Permit only
+    // Lagao's own Store/Admin preview hostnames, not arbitrary vercel.app sites.
+    const isLagaoPreview = !!origin && /^https:\/\/lagao-(?:store|admin)(?:-[a-z0-9-]+)?-lagao-initial-dev\.vercel\.app$/i.test(origin);
+    if (!origin || allowedOrigins.has(origin) || isLagaoPreview) {
       callback(null, true);
     } else {
       callback(new Error("Origin is not allowed by CORS"));
