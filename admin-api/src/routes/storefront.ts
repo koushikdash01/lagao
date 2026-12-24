@@ -42,6 +42,9 @@ router.get("/homepage", asyncHandler(async (_req, res) => {
 
 router.get("/plants", asyncHandler(async (req, res) => {
   const { page, limit, offset } = getPagination(req.query);
+  // Short public cache reduces repeat database round-trips while keeping admin
+  // catalogue edits visible quickly.
+  res.setHeader("Cache-Control", "public, max-age=15, stale-while-revalidate=30");
   await ensureStorefrontCms();
   const search = `%${String(req.query.search ?? "")}%`;
   const categoryId = req.query.categoryId ? String(req.query.categoryId) : null;
