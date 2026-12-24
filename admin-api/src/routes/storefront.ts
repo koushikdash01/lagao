@@ -50,11 +50,16 @@ router.get("/plants", asyncHandler(async (req, res) => {
   const maxPrice = Number(req.query.maxPrice ?? 999999);
   const result = await query(
     `select p.*, c.name as category_name, c.group_id, g.name as group_name,
-      (select image_url from plant_images where plant_id=p.id order by sort_order asc limit 1) as image_url,
-      coalesce((select json_agg(pi.image_url order by pi.sort_order asc) from plant_images pi where pi.plant_id=p.id), '[]'::json) as gallery_images
+      images.image_url, images.gallery_images
      from plants p
      left join categories c on c.id=p.category_id
      left join catalogue_groups g on g.id=c.group_id
+     left join lateral (
+       select
+         (array_agg(pi.image_url order by pi.sort_order asc))[1] as image_url,
+         coalesce(json_agg(pi.image_url order by pi.sort_order asc) filter (where pi.image_url is not null), '[]'::json) as gallery_images
+       from plant_images pi where pi.plant_id=p.id
+     ) images on true
      where p.is_published=true and p.status='available'
        and (p.name ilike $1 or coalesce(p.scientific_name,'') ilike $1)
        and ($2::uuid is null or p.category_id=$2)
